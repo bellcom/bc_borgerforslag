@@ -23,6 +23,23 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $variables['bc_dashboard'] = in_array($route, ['bc_borgerforslag.admin', 'bc_borgerforslag.moderate'], TRUE);
   $variables['bc_settings'] = $route === 'bc_borgerforslag.settings';
   $variables['bc_customer_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag');
+  // Render the account identity with per-user cache metadata so it cannot
+  // be shared between accounts with identical roles or permissions.
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated()) {
+    $roles = $account->getRoles();
+    $label = match (TRUE) {
+      (int) $account->id() === 1 => 'Systemadministrator',
+      $account->hasPermission('administer bc borgerforslag') => 'Kundeadministrator',
+      $account->hasPermission('moderate bc borgerforslag') => 'Moderator',
+      in_array('bc_demo_organisation', $roles, TRUE) => 'Demovirksomhed',
+      in_array('bc_demo_person', $roles, TRUE) => 'Demoborger',
+      default => 'Bruger',
+    };
+    $cache = ['contexts' => ['user', 'user.roles', 'user.permissions'], 'tags' => ['user:' . $account->id()]];
+    $variables['bc_account_name'] = ['#plain_text' => $account->getAccountName(), '#cache' => $cache];
+    $variables['bc_account_role'] = ['#plain_text' => $label, '#cache' => $cache];
+  }
   // Header contains configuration and user-dependent links. Do not reuse
   // a cached header across authentication or permission boundaries.
   $variables['page']['#cache']['contexts'][] = 'user.roles:authenticated';

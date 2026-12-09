@@ -26,7 +26,7 @@ final class ModerationActions {
   public static function operations(array $row): array {
     $params = ['id' => $row['id']];
     $actions = self::labels($row['status']);
-    $links = ['view' => ['title' => $actions ? 'Behandl' : 'Se forslag', 'url' => Url::fromRoute('bc_borgerforslag.moderate', $params)]];
+    $links = ['view' => ['title' => $actions ? 'Moderer' : 'Se forslag', 'url' => Url::fromRoute('bc_borgerforslag.moderate', $params)]];
     // Compact labels in the list; keep the full wording on the confirmation form.
     $short = ['active' => 'Godkend', 'rejected' => 'Afvis', 'closed' => 'Afslut', 'political' => 'Politisk behandling', 'adopted' => 'Vedtag', 'declined' => 'Politisk afvisning'];
     foreach ($actions as $next => $label) {

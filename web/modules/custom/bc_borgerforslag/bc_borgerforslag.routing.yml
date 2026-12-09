@@ -40,7 +40,7 @@ bc_borgerforslag.moderate:
   path: '/admin/content/bc-borgerforslag/{id}'
   defaults:
     _form: '\Drupal\bc_borgerforslag\Form\ModerationForm'
-    _title: 'Behandl borgerforslag'
+    _title: 'Moderer borgerforslag'
   requirements:
     _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
     id: '\d+'

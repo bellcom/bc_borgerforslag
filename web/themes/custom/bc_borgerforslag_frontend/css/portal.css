@@ -100,3 +100,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bc-portal-staff details{background:white;border:1px solid var(--portal-line);border-radius:8px;padding:1.5rem;margin:1.25rem 0}
 .bc-portal-staff summary{font-weight:700;color:var(--portal-navy);cursor:pointer}
 .bc-portal-staff .bc-bf-admin-filters input,.bc-portal-staff .bc-bf-admin-filters select{background:#fff}
+
+/* Account identity, shared by staff and authenticated portal users. */
+.bc-portal-identity{display:flex;align-items:center;gap:10px;padding-right:16px;border-right:1px solid var(--portal-line);min-width:0;color:var(--portal-navy)}
+.bc-portal-identity-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:50%;background:#e8eef4;color:var(--portal-navy)}
+.bc-portal-identity-icon svg{width:22px;height:22px}
+.bc-portal-identity-text{min-width:0;line-height:1.35;overflow-wrap:anywhere;max-width:220px}
+.bc-portal-identity-text strong{display:block;font-weight:700;font-size:.92rem}
+.bc-portal-identity-text small{display:block;font-size:.8rem;color:var(--portal-muted)}
+@media(max-width:640px){.bc-portal-identity{padding-right:10px}.bc-portal-identity-text{max-width:160px}}

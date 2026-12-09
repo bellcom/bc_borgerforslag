@@ -50,7 +50,7 @@ final class ModerationForm extends FormBase {
     if ($actions) {
       $requested = \Drupal::request()->query->get('action', '');
       $default = isset($actions[$requested]) ? $requested : '';
-      $form['review'] = ['#type' => 'fieldset', '#title' => 'Behandl forslag', '#tree' => TRUE, '#attributes' => ['class' => ['bc-bf-review']]];
+      $form['review'] = ['#type' => 'fieldset', '#title' => 'Moderer forslag', '#tree' => TRUE, '#attributes' => ['class' => ['bc-bf-review']]];
       $review = &$form['review'];
       $review['intro'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => 'Kontrollér personoplysninger og kommunalt ansvarsområde før offentliggørelse. Offentlige noter må ikke indeholde fortrolige oplysninger.'];
       $review['next'] = ['#type' => 'select', '#title' => 'Handling', '#options' => $actions, '#empty_option' => '- Vælg handling -', '#default_value' => $default, '#required' => TRUE];
