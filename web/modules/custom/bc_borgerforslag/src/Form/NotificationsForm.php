@@ -34,7 +34,7 @@ final class NotificationsForm extends FormBase {
       default => 'Live-udsendelse kræver særskilt aktivering i serverens settings.php.',
     }];
     $form['mode']['test_address'] = ['#type' => 'item', '#title' => 'Fast testadresse', '#plain_text' => $address ?: 'Ikke konfigureret af teknisk administrator.'];
-    $form['general'] = ['#type' => 'fieldset', '#title' => 'Generelle mailindstillinger', '#attributes' => ['class' => ['bc-bf-review']]];
+    $form['general'] = ['#type' => 'details', '#open' => FALSE, '#title' => 'Generelle mailindstillinger', '#attributes' => ['class' => ['bc-bf-review']]];
     $general = &$form['general'];
     $general['enabled'] = ['#type' => 'checkbox', '#title' => 'Aktivér automatiske mails i live-tilstand', '#default_value' => $config->get('enabled'), '#description' => 'Har ingen virkning på en database med demodata.', '#disabled' => $mode !== 'live'];
     $general['demo_enabled'] = ['#type' => 'checkbox', '#title' => 'Aktivér automatiske demomails til testadressen', '#default_value' => $config->get('demo_enabled'), '#disabled' => $mode !== 'demo' || !$address];
