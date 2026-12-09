@@ -55,3 +55,61 @@ function bc_borgerforslag_staff_login_submit(array &$form, \Drupal\Core\Form\For
     $form_state->setRedirect('bc_borgerforslag.admin');
   }
 }
+
+
+/** Implements hook_form_user_form_alter(). Scope changes to the portal. */
+function bc_borgerforslag_form_user_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
+  if (\Drupal::routeMatch()->getRouteName() !== 'bc_borgerforslag.profile') {
+    return;
+  }
+  $account = \Drupal::currentUser();
+  $form['#cache']['max-age'] = 0;
+  $form['#attributes']['class'][] = 'bc-portal-profile';
+  $form['profile_intro'] = [
+    '#type' => 'container',
+    '#weight' => -20,
+    'name' => ['#type' => 'item', '#title' => 'Brugernavn', '#plain_text' => $account->getAccountName()],
+    'help' => ['#plain_text' => 'Ret din egen mailadresse og adgangskode. Din mailadresse bruges blandt andet til testmails.'],
+  ];
+  // Do not expose administrative controls, even for privileged accounts.
+  foreach (['name', 'roles', 'status', 'notify'] as $key) {
+    if (isset($form['account'][$key])) {
+      $form['account'][$key]['#access'] = FALSE;
+    }
+  }
+  if (isset($form['actions']['delete'])) {
+    $form['actions']['delete']['#access'] = FALSE;
+  }
+  $form['account']['mail']['#title'] = 'E-mailadresse';
+  $form['account']['mail']['#description'] = 'Adressen er ikke offentlig. Den anvendes til din konto og relevante mails.';
+  if (isset($form['account']['current_pass'])) {
+    $form['account']['current_pass']['#title'] = 'Nuværende adgangskode';
+    $form['account']['current_pass']['#description'] = 'Angiv din nuværende adgangskode for at ændre e-mailadresse eller adgangskode.';
+  }
+  if (isset($form['account']['pass'])) {
+    $form['account']['pass']['#title'] = 'Ny adgangskode';
+    $form['account']['pass']['#description'] = 'Lad felterne stå tomme, hvis du vil beholde din adgangskode.';
+  }
+  if (isset($form['language'])) {
+    $form['language']['#title'] = 'Sprogindstillinger';
+    $form['language']['#open'] = FALSE;
+  }
+  if (isset($form['timezone'])) {
+    $form['timezone']['#title'] = 'Tidszone';
+    $form['timezone']['#open'] = FALSE;
+  }
+  $form['actions']['submit']['#value'] = 'Gem profil';
+  $form['actions']['submit']['#submit'][] = 'bc_borgerforslag_profile_saved';
+  $form['actions']['back'] = [
+    '#type' => 'link',
+    '#title' => 'Tilbage til overblik',
+    '#url' => \Drupal\Core\Url::fromRoute('bc_borgerforslag.admin'),
+    '#attributes' => ['class' => ['button', 'bc-profile-back']],
+  ];
+}
+
+/** Keep profile saves inside the portal instead of the core user page. */
+function bc_borgerforslag_profile_saved(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  $form_state->setIgnoreDestination(TRUE);
+  $form_state->setRedirect('bc_borgerforslag.profile');
+}

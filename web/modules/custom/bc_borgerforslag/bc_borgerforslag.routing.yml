@@ -98,3 +98,15 @@ bc_borgerforslag.notification_template:
   options:
     _admin_route: false
     no_cache: true
+
+bc_borgerforslag.profile:
+  path: '/borgerforslag/profil'
+  defaults:
+    _controller: '\Drupal\bc_borgerforslag\Controller\ProfileController::edit'
+    _title: 'Min profil'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
+  options:
+    _admin_route: false
+    no_cache: true

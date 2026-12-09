@@ -118,3 +118,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bc-portal .bc-portal-pager a:hover{background:#e8eef4;border-color:#aebdcb}
 .bc-portal .bc-portal-pager-current{background:var(--portal-navy);color:white;border-color:var(--portal-navy)}
 .bc-portal .bc-portal-pager .pager__item--ellipsis{padding:0 4px;color:var(--portal-muted)}
+
+/* Portal account self-service. */
+.bc-portal-account .bc-portal-profile-link{text-decoration:none;border:1px solid transparent;border-radius:4px;padding:7px 12px;color:var(--portal-navy)}
+.bc-portal-account .bc-portal-profile-link:hover,.bc-portal-account .bc-portal-profile-link[aria-current=page]{background:#e8eef4;border-color:var(--portal-line)}
+.bc-portal-profile .bc-profile-back{background:white;color:var(--portal-navy);border-color:var(--portal-line)}
+.bc-portal-profile .password-confirm,.bc-portal-profile .password-strength{max-width:100%}
+.bc-portal-profile .form-item{max-width:100%}
+.bc-portal input[type=submit]:disabled:not(.bc-bf-mail-switch),.bc-portal button:disabled:not(.bc-bf-mail-switch){background:#e8eef4;color:#516478;border-color:#c5d0da;cursor:not-allowed;filter:none;opacity:1}

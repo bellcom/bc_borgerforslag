@@ -19,9 +19,10 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $variables['bc_mine'] = $route === 'bc_borgerforslag.mine';
   $variables['bc_logged_in'] = \Drupal::currentUser()->isAuthenticated();
   $variables['bc_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag') || \Drupal::currentUser()->hasPermission('moderate bc borgerforslag');
-  $variables['bc_staff_page'] = in_array($route, ['bc_borgerforslag.admin', 'bc_borgerforslag.moderate', 'bc_borgerforslag.settings', 'bc_borgerforslag.notifications', 'bc_borgerforslag.notification_template'], TRUE);
+  $variables['bc_staff_page'] = in_array($route, ['bc_borgerforslag.admin', 'bc_borgerforslag.moderate', 'bc_borgerforslag.settings', 'bc_borgerforslag.notifications', 'bc_borgerforslag.notification_template', 'bc_borgerforslag.profile'], TRUE);
   $variables['bc_dashboard'] = in_array($route, ['bc_borgerforslag.admin', 'bc_borgerforslag.moderate'], TRUE);
   $variables['bc_notifications'] = in_array($route, ['bc_borgerforslag.notifications', 'bc_borgerforslag.notification_template'], TRUE);
+  $variables['bc_profile'] = $route === 'bc_borgerforslag.profile';
   $variables['bc_settings'] = $route === 'bc_borgerforslag.settings';
   $variables['bc_customer_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag');
   // Render the account identity with per-user cache metadata so it cannot
