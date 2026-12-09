@@ -25,7 +25,7 @@
       <nav class="bc-portal-shell" aria-label="Hovedmenu">
         {% if bc_admin %}
         <a href="{{ path('bc_borgerforslag.admin') }}"{% if bc_dashboard %} aria-current="page"{% endif %}>Overblik og forslag</a>
-        {% if bc_customer_admin %}<a href="{{ path('bc_borgerforslag.settings') }}"{% if bc_settings %} aria-current="page"{% endif %}>Indstillinger</a><a href="{{ path('bc_borgerforslag.notifications') }}"{% if bc_notifications %} aria-current="page"{% endif %}>Notifikationer</a><a href="{{ path('bc_borgerforslag.export') }}">Eksport</a>{% endif %}
+        {% if bc_customer_admin %}<a href="{{ path('bc_borgerforslag.settings') }}"{% if bc_settings %} aria-current="page"{% endif %}>Indstillinger</a><a href="{{ path('bc_borgerforslag.notifications') }}"{% if bc_notifications %} aria-current="page"{% endif %}>Notifikationer</a><a href="{{ path('bc_borgerforslag.integrations') }}"{% if bc_integrations %} aria-current="page"{% endif %}>Integrationer</a><a href="{{ path('bc_borgerforslag.export') }}">Eksport</a>{% endif %}
         <a href="{{ path('bc_borgerforslag.overview') }}">Offentlig portal</a>
         {% else %}
         <a href="{{ path('bc_borgerforslag.overview') }}"{% if bc_overview %} aria-current="page"{% endif %}>Alle forslag</a>
@@ -42,7 +42,7 @@
       <div class="bc-portal-breadcrumb"><a href="{{ path('bc_borgerforslag.overview') }}">Borgerforslag</a><span aria-hidden="true"> / </span></div>
       {{ page.title }}
     {% endif %}
-    <div class="{% if not bc_overview and not bc_detail and not bc_dashboard and not bc_notifications %}bc-portal-inner{% endif %}">{{ page.content }}</div>
+    <div class="{% if not bc_overview and not bc_detail and not bc_dashboard and not bc_notifications and not bc_integrations %}bc-portal-inner{% endif %}">{{ page.content }}</div>
   </main>
   <footer class="bc-portal-footer">
     <div class="bc-portal-shell bc-portal-footer-grid">

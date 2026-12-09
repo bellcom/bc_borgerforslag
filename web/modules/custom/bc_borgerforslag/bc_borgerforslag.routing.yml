@@ -110,3 +110,14 @@ bc_borgerforslag.profile:
   options:
     _admin_route: false
     no_cache: true
+
+bc_borgerforslag.integrations:
+  path: '/admin/config/content/bc-borgerforslag/integrationer'
+  defaults:
+    _controller: '\Drupal\bc_borgerforslag\Controller\IntegrationsController::overview'
+    _title: 'Integrationer'
+  requirements:
+    _permission: 'administer bc borgerforslag'
+  options:
+    _admin_route: false
+    no_cache: true

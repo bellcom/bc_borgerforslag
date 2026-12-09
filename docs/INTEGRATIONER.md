@@ -29,3 +29,9 @@ POC har ingen dedikeret secret-key-rotation, separat signerede revisionslogs ell
 ## Digital Post og andre integrationer
 
 Kør `scripts/add-os2forms.sh` i en separat branch, hvis kunden skal have Digital Post. Efter dry-run og bekræftet kompatibilitet: installér godkendt OS2Forms-version, gennemgå de eksisterende Webform-handlers og adaptere i Bellcoms aktuelle miljø, og integrér med en kø til officielle meddelelser. Kræver modtageridentitet opbevaret/indhentet sikkert under korrekt hjemmel og serviceaftale. Ingen automatisk Digital Post-afsendelse med POC. ESDH skal følge samme model. Vedligehold integrationsadaptere adskilt fra borgerforslagslogikken. Brug samme core-modul på standalone og integrerede Drupal-sites.
+
+## 0.6 – integrationsoversigt og yderligere spærring
+
+Kontrolleret mod NemLog-in 1.3.1 og Datalookup 3.6.0; Valgsted og OS2Forms anvender de samme modulfamilier. Kundeadministratorens oversigt er /admin/config/content/bc-borgerforslag/integrationer. Den viser lokal konfiguration, ikke sundhedstjek. Konfigurér upstream-moduler som teknisk administrator. Undlad at indtaste rigtige CPR-numre i upstream-testformularer, der viser registerresponsen. Brug kun godkendte testidentiteter på et separat testsite.
+
+Live-adapteren kræver desuden `$settings['bc_borgerforslag_provider_flow_verified'] = TRUE;` efter særskilt accepttest af providerens callback, sessionskift, logout, tokenbinding, repræsentationskontekst og logning. Den inspicerede provider 1.3.1 kan bevare gamle claims ved ny loginrespons, hvilket skal løses/verificeres inden aktivering. Ingen automatisk Drupal-kontooprettelse endnu: NemLog-in-sessionen må ikke give lokale rettigheder uden særskilt sikker identitetsbinding. CVR-kontrollen bruger faktisk returneret LegalUnitIdentifier. Rå CPR/CVR må ikke gemmes i BC-tabeller. CPR-testtilstand og fast test-CPR afvises af live-adapteren. De eksisterende demodata kan ikke anvendes til live-integrationstest.

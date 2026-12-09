@@ -113,3 +113,5 @@
 .bc-bf-mail-switch-label.is-on{color:#235f3d}
 @media(prefers-reduced-motion:reduce){.bc-bf-notifications input.bc-bf-mail-switch{transition:none}}
 @media(forced-colors:active){.bc-bf-notifications input.bc-bf-mail-switch{forced-color-adjust:none;border-color:ButtonText}}
+
+.bc-bf-integrations table{background:#fff;border:1px solid #dce4eb;margin:0 0 1.5rem}.bc-bf-integrations td{vertical-align:middle}.bc-bf-integrations .bc-bf-admin-status{white-space:normal}.bc-bf-integrations .bc-bf-case{max-width:none}
