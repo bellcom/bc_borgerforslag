@@ -78,9 +78,12 @@ final class ProposalStore {
     return array_map($this->decorate(...), $rows);
   }
   private function notify(int $id, string $event): void {
-    // Queue only references; no message or raw identifier is written to queue.
-    if (!$this->configFactory->get('bc_borgerforslag.settings')->get('notifications_enabled') || $this->configFactory->get('bc_borgerforslag.settings')->get('demo_mode') || \Drupal::state()->get('bc_borgerforslag.demo_used', FALSE)) { return; }
-    try { \Drupal::queue('bc_borgerforslag_mail')->createItem(['id'=>$id,'event'=>$event]); } catch (\Throwable) { $this->loggerFactory->get('bc_borgerforslag')->warning('Kunne ikke sætte notifikation i kø for forslag @id.', ['@id'=>$id]); }
+    try {
+      \Drupal::service('bc_borgerforslag.notifications')->enqueue($id, $event);
+    }
+    catch (\Throwable $e) {
+      $this->loggerFactory->get('bc_borgerforslag')->warning('Kunne ikke sætte notifikation i kø for forslag @id.', ['@id' => $id]);
+    }
   }
   private function history(int $id, string $from, string $to, int $uid): void {
     $this->db->insert('bc_borgerforslag_history')->fields(['proposal_id'=>$id,'created'=>$this->time->getCurrentTime(),'uid'=>$uid,'from_status'=>$from,'to_status'=>$to])->execute();

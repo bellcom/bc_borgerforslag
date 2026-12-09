@@ -1,0 +1,136 @@
+enabled: false
+demo_enabled: false
+moderator_email: ''
+admin_email: ''
+reminder_days: 7
+templates:
+  created:
+    enabled: true
+    proposer: true
+    moderator: true
+    administrator: false
+    subject: 'Forslag modtaget – [kommune]'
+    body: |-
+      Vi har modtaget forslag nr. [forslag-id]. Kommunen gennemgår forslaget før offentliggørelse.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  active:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Forslag godkendt – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] er godkendt og offentliggjort.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  rejected:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Forslag afvist – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] er afvist. Log ind for at læse begrundelsen.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  reached:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: true
+    subject: 'Stemmemål nået – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] har nået det krævede antal støtter.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  political:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Politisk behandling – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] er sendt til politisk behandling.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  adopted:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Forslag vedtaget – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] er politisk vedtaget.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  declined:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Forslag politisk afvist – [kommune]'
+    body: |-
+      Forslag nr. [forslag-id] er politisk afvist.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  closed:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Forslag afsluttet – [kommune]'
+    body: |-
+      Afstemningen om forslag nr. [forslag-id] er afsluttet.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  expired:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Afstemning udløbet – [kommune]'
+    body: |-
+      Afstemningsperioden for forslag nr. [forslag-id] er udløbet.
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]
+  reminder:
+    enabled: true
+    proposer: true
+    moderator: false
+    administrator: false
+    subject: 'Afstemning udløber snart – [kommune]'
+    body: |-
+      Afstemningen om forslag nr. [forslag-id] udløber [frist].
+
+      Følg forslaget: [portal-url]
+
+      Venlig hilsen
+      [kommune]

@@ -76,3 +76,25 @@ bc_borgerforslag.mine:
     _permission: 'access content'
   options:
     no_cache: true
+
+bc_borgerforslag.notifications:
+  path: '/admin/config/content/bc-borgerforslag/notifikationer'
+  defaults:
+    _form: '\Drupal\bc_borgerforslag\Form\NotificationsForm'
+    _title: 'Mailnotifikationer'
+  requirements:
+    _permission: 'administer bc borgerforslag'
+  options:
+    _admin_route: false
+    no_cache: true
+bc_borgerforslag.notification_template:
+  path: '/admin/config/content/bc-borgerforslag/notifikationer/{event}'
+  defaults:
+    _form: '\Drupal\bc_borgerforslag\Form\NotificationTemplateForm'
+    _title: 'Rediger mailskabelon'
+  requirements:
+    _permission: 'administer bc borgerforslag'
+    event: '[a-z]+'
+  options:
+    _admin_route: false
+    no_cache: true

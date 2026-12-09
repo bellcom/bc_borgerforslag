@@ -79,3 +79,12 @@
 .bc-bf-review legend{font-weight:750;font-size:1.3rem;color:#122c48;padding:0 .5rem}
 .bc-bf-review p{margin:0 0 1rem}
 .bc-bf-readonly{background:#e8eef4;color:#263f57}
+
+/* Notification settings and history. */
+.bc-bf-notifications{min-width:0}
+.bc-bf-notifications .bc-bf-review{max-width:900px}
+.bc-bf-notification-mode{border-left:4px solid #184a71}
+.bc-bf-notifications .bc-bf-mail-table{background:#fff;border:1px solid #dce4eb;margin-bottom:2rem;font-size:.88rem}
+.bc-bf-notifications .bc-bf-mail-table th,.bc-bf-notifications .bc-bf-mail-table td{padding:.75rem;vertical-align:middle}
+.bc-bf-notifications .bc-bf-mail-edit{padding:.45rem .7rem;white-space:nowrap;margin:0}
+.bc-bf-mail-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:1.25rem;border-radius:4px}

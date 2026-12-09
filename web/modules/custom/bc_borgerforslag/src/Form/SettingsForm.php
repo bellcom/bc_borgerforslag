@@ -25,8 +25,6 @@ final class SettingsForm extends ConfigFormBase {
     foreach (['allow_organisations' => 'Tillad forslag fra virksomheder og foreninger', 'local_organisations' => 'Kræv CVR-adresse i kommunen'] as $key => $label) {
       $form[$key] = ['#type' => 'checkbox', '#title' => $label, '#default_value' => $config->get($key)];
     }
-    $form['notifications_enabled'] = ['#type'=>'checkbox','#title'=>'Aktivér e-mailnotifikationer (ikke demo)','#default_value'=>$config->get('notifications_enabled')];
-    $form['notification_admin_email'] = ['#type'=>'email','#title'=>'Administrativ modtager','#default_value'=>$config->get('notification_admin_email')];
     $form['demo_mode'] = ['#type' => 'checkbox', '#title' => 'Aktivér DEMO-deltagelse (kun isoleret testmiljø)', '#default_value' => $config->get('demo_mode'), '#description' => 'Lokale konti med demo-tilladelsen får en fiktiv identitet. Dette er ikke MitID. Slå aldrig til på produktion.'];
     return parent::buildForm($form, $form_state);
   }
@@ -48,7 +46,6 @@ final class SettingsForm extends ConfigFormBase {
       $config->set($key, (int) $form_state->getValue($key));
     }
     foreach (['allow_organisations', 'local_organisations'] as $key) { $config->set($key, (bool) $form_state->getValue($key)); }
-    $config->set('notifications_enabled',(bool)$form_state->getValue('notifications_enabled'))->set('notification_admin_email',trim((string)$form_state->getValue('notification_admin_email')));
     $config->set('demo_mode', (bool) $form_state->getValue('demo_mode'))->save();
     parent::submitForm($form, $form_state);
   }

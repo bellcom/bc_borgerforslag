@@ -32,3 +32,35 @@ bc_borgerforslag.settings:
     notification_admin_email:
       type: email
       label: 'Administrator mail'
+
+bc_borgerforslag.notifications:
+  type: config_object
+  label: 'Mailnotifikationer'
+  mapping:
+    enabled:
+      type: boolean
+    demo_enabled:
+      type: boolean
+    moderator_email:
+      type: email
+    admin_email:
+      type: email
+    reminder_days:
+      type: integer
+    templates:
+      type: sequence
+      sequence:
+        type: mapping
+        mapping:
+          enabled:
+            type: boolean
+          proposer:
+            type: boolean
+          moderator:
+            type: boolean
+          administrator:
+            type: boolean
+          subject:
+            type: string
+          body:
+            type: text

@@ -44,6 +44,25 @@ function bc_borgerforslag_schema(): array {
       'primary key' => ['id'],
       'indexes' => ['proposal_id'=>['proposal_id']],
     ],
+    'bc_borgerforslag_mail_outbox' => [
+      'description' => 'Notification events and mail transport acceptance history.',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'dedupe' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE],
+        'proposal_id' => $int,
+        'event' => ['type' => 'varchar', 'length' => 24, 'not null' => TRUE],
+        'audience' => ['type' => 'varchar', 'length' => 24, 'not null' => TRUE],
+        'mode' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE],
+        'status' => ['type' => 'varchar', 'length' => 16, 'not null' => TRUE],
+        'attempts' => $int,
+        'created' => $int,
+        'changed' => $int,
+        'available' => $int,
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['dedupe' => ['dedupe']],
+      'indexes' => ['due' => ['status', 'available'], 'proposal' => ['proposal_id']],
+    ],
     'bc_borgerforslag_vote' => [
       'description' => 'One pseudonymous support record per proposal and verified identity.',
       'fields' => [
@@ -94,4 +113,23 @@ function bc_borgerforslag_install(): void {
 /** Add separate moderator and customer administrator roles. */
 function bc_borgerforslag_update_11002(): void {
   bc_borgerforslag_create_staff_roles();
+}
+
+
+/** Install the durable notification outbox and migrate existing mail settings. */
+function bc_borgerforslag_update_11003(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('bc_borgerforslag_mail_outbox')) {
+    $schema->createTable('bc_borgerforslag_mail_outbox', bc_borgerforslag_schema()['bc_borgerforslag_mail_outbox']);
+  }
+  $config = \Drupal::configFactory()->getEditable('bc_borgerforslag.notifications');
+  if ($config->isNew()) {
+    $path = \Drupal::service('extension.list.module')->getPath('bc_borgerforslag');
+    $defaults = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/' . $path . '/config/install/bc_borgerforslag.notifications.yml');
+    $old = \Drupal::config('bc_borgerforslag.settings');
+    $defaults['enabled'] = (bool) $old->get('notifications_enabled');
+    $defaults['admin_email'] = (string) $old->get('notification_admin_email');
+    $defaults['moderator_email'] = $defaults['admin_email'];
+    $config->setData($defaults)->save();
+  }
 }

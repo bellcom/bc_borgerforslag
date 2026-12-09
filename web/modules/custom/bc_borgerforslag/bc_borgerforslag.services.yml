@@ -8,3 +8,5 @@ services:
   bc_borgerforslag.participation:
     class: Drupal\bc_borgerforslag\Identity\Participation
     arguments: ['@bc_borgerforslag.identity', '@config.factory']
+  bc_borgerforslag.notifications:
+    class: Drupal\bc_borgerforslag\NotificationService
