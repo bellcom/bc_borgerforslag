@@ -121,3 +121,23 @@ bc_borgerforslag.integrations:
   options:
     _admin_route: false
     no_cache: true
+
+bc_borgerforslag.nemlogin_start:
+  path: '/borgerforslag/nemlogin'
+  defaults:
+    _controller: '\Drupal\bc_borgerforslag\Controller\NemloginController::start'
+  requirements:
+    _permission: 'access content'
+  methods: [GET]
+  options:
+    no_cache: true
+bc_borgerforslag.nemlogin_callback:
+  path: '/borgerforslag/nemlogin/callback/{state}'
+  defaults:
+    _controller: '\Drupal\bc_borgerforslag\Controller\NemloginController::callback'
+  requirements:
+    _permission: 'access content'
+    state: '[a-f0-9]{64}'
+  methods: [GET]
+  options:
+    no_cache: true

@@ -20,21 +20,28 @@ final class IntegrationReadiness {
     return $result;
   }
 
-  public static function providerConfigured(): bool {
+  public static function providerOptions(): ?array {
     if (!\Drupal::moduleHandler()->moduleExists('os2web_nemlogin')) {
-      return FALSE;
+      return NULL;
     }
     $config = \Drupal::config('os2web_nemlogin.settings');
     if ($config->get('active_plugin_id') !== self::PROVIDER) {
-      return FALSE;
+      return NULL;
     }
     $raw = $config->get(self::PROVIDER);
     $options = is_string($raw) ? @unserialize($raw, ['allowed_classes' => FALSE]) : NULL;
-    return is_array($options)
+    $valid = is_array($options)
       && array_key_exists('fetch_once', $options)
       && in_array($options['fetch_once'], [FALSE, 0, '0'], TRUE)
-      && !empty($options['mnemo'])
-      && self::https($options['idp_base_url'] ?? NULL);
+      && is_string($options['mnemo'] ?? NULL) && trim($options['mnemo']) !== ''
+      && self::https($options['idp_base_url'] ?? NULL)
+      && !parse_url($options['idp_base_url'], PHP_URL_QUERY)
+      && !parse_url($options['idp_base_url'], PHP_URL_FRAGMENT);
+    return $valid ? $options : NULL;
+  }
+
+  public static function providerConfigured(): bool {
+    return self::providerOptions() !== NULL;
   }
 
   private static function https(mixed $url): bool {

@@ -63,6 +63,17 @@ function bc_borgerforslag_schema(): array {
       'unique keys' => ['dedupe' => ['dedupe']],
       'indexes' => ['due' => ['status', 'available'], 'proposal' => ['proposal_id']],
     ],
+    'bc_borgerforslag_identity' => [
+      'description' => 'Pseudonymous verified identity to local Drupal account binding.',
+      'fields' => [
+        'subject' => ['type' => 'varchar', 'length' => 64, 'not null' => TRUE],
+        'uid' => $int,
+        'type' => ['type' => 'varchar', 'length' => 20, 'not null' => TRUE],
+        'created' => $int,
+      ],
+      'primary key' => ['subject'],
+      'unique keys' => ['uid' => ['uid']],
+    ],
     'bc_borgerforslag_vote' => [
       'description' => 'One pseudonymous support record per proposal and verified identity.',
       'fields' => [
@@ -131,5 +142,14 @@ function bc_borgerforslag_update_11003(): void {
     $defaults['admin_email'] = (string) $old->get('notification_admin_email');
     $defaults['moderator_email'] = $defaults['admin_email'];
     $config->setData($defaults)->save();
+  }
+}
+
+
+/** Install the pseudonymous identity/account mapping. */
+function bc_borgerforslag_update_11004(): void {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('bc_borgerforslag_identity')) {
+    $schema->createTable('bc_borgerforslag_identity', bc_borgerforslag_schema()['bc_borgerforslag_identity']);
   }
 }
