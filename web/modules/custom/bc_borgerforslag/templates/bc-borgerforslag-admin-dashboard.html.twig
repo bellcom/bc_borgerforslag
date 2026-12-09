@@ -14,14 +14,15 @@
       <div><label for="bc-admin-q">Søg efter titel, forslagsstiller eller #ID</label><input id="bc-admin-q" type="search" name="q" value="{{ q }}" maxlength="100"></div>
       <div><label for="bc-admin-status">Status</label><select id="bc-admin-status" name="status">{% for key, label in statuses %}<option value="{{ key }}"{% if status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
       <div><label for="bc-admin-type">Forslagstype</label><select id="bc-admin-type" name="type"><option value="all"{% if author_type == 'all' %} selected{% endif %}>Alle typer</option><option value="person"{% if author_type == 'person' %} selected{% endif %}>Borger</option><option value="organisation"{% if author_type == 'organisation' %} selected{% endif %}>Virksomhed</option></select></div>
-      <button class="button button--primary" type="submit">Filtrér</button><a href="{{ dashboard_url }}">Nulstil filtre</a>
+      <button class="button button--primary" type="submit">Filtrér</button><a class="button bc-bf-reset" href="{{ dashboard_url }}">Nulstil filtre</a>
     </form>
     <div class="bc-bf-admin-table"><table>
+      <colgroup><col class="bc-bf-col-title"><col class="bc-bf-col-author"><col class="bc-bf-col-status"><col class="bc-bf-col-votes"><col class="bc-bf-col-date"><col class="bc-bf-col-actions"></colgroup>
       <thead><tr><th scope="col">Forslag</th><th scope="col">Forslagsstiller</th><th scope="col">Status</th><th scope="col">Støtter</th><th scope="col">Oprettet</th><th scope="col">Handling</th></tr></thead>
       <tbody>{% for row in rows %}<tr>
         <td><small>#{{ row.id }}</small><br><a href="{{ row.url }}"><strong>{{ row.title }}</strong></a></td>
         <td>{{ row.author_name }}<br><small>{{ row.type }}</small></td>
-        <td><span class="bc-bf-admin-status bc-bf-admin-status--{{ row.status }}">{{ row.status_label }}</span></td>
+        <td><span class="bc-bf-admin-status bc-bf-admin-status--{{ row.status }}" title="{{ row.status_label }}">{{ row.status == 'pending' ? 'Afventer' : row.status_label }}</span></td>
         <td>{{ row.votes }} / {{ row.threshold }}</td><td>{{ row.created }}</td><td class="bc-bf-operations">{{ row.operations }}</td>
       </tr>{% else %}<tr><td colspan="6">Ingen forslag matcher filtrene.</td></tr>{% endfor %}</tbody>
     </table></div>

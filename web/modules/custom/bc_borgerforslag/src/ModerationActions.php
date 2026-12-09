@@ -27,11 +27,13 @@ final class ModerationActions {
     $params = ['id' => $row['id']];
     $actions = self::labels($row['status']);
     $links = ['view' => ['title' => $actions ? 'Behandl' : 'Se forslag', 'url' => Url::fromRoute('bc_borgerforslag.moderate', $params)]];
+    // Compact labels in the list; keep the full wording on the confirmation form.
+    $short = ['active' => 'Godkend', 'rejected' => 'Afvis', 'closed' => 'Afslut', 'political' => 'Politisk behandling', 'adopted' => 'Vedtag', 'declined' => 'Politisk afvisning'];
     foreach ($actions as $next => $label) {
-      $links[$next] = ['title' => $label, 'url' => Url::fromRoute('bc_borgerforslag.moderate', $params, ['query' => ['action' => $next]])];
+      $links[$next] = ['title' => $short[$next] ?? $label, 'url' => Url::fromRoute('bc_borgerforslag.moderate', $params, ['query' => ['action' => $next]])];
     }
     if (in_array($row['status'], ProposalStore::PUBLIC_STATUSES, TRUE)) {
-      $links['public'] = ['title' => 'Se offentligt forslag', 'url' => Url::fromRoute('bc_borgerforslag.detail', $params)];
+      $links['public'] = ['title' => 'Se offentligt', 'url' => Url::fromRoute('bc_borgerforslag.detail', $params)];
     }
     return ['#type' => 'dropbutton', '#links' => $links, '#dropbutton_type' => 'small'];
   }

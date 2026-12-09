@@ -28,20 +28,48 @@
 .bc-bf-admin-status--political,.bc-bf-admin-status--reached{background:#e2ecfa;color:#244a84}
 .bc-bf-admin-status--rejected,.bc-bf-admin-status--declined{background:#f9e6e5;color:#8a3434}
 
-/* Native Drupal dropbutton, styled for the standalone portal. Expand within
-   the table row so menus remain reachable even inside horizontal scrolling. */
-.bc-bf-admin-table .bc-bf-operations{min-width:195px}
+/* Stable table columns, independent of the current filter and open menu. */
+.bc-bf-admin-table table{table-layout:fixed;min-width:920px}
+.bc-bf-col-title{width:30%}
+.bc-bf-col-author{width:20%}
+.bc-bf-col-status{width:17%}
+.bc-bf-col-votes{width:8%}
+.bc-bf-col-date{width:10%}
+.bc-bf-col-actions{width:15%}
+.bc-bf-admin-table td:nth-child(4),.bc-bf-admin-table td:nth-child(5){white-space:nowrap}
+.bc-bf-admin-table .bc-bf-admin-status{white-space:normal}
+.bc-bf-admin-table td,.bc-bf-admin-table th{overflow-wrap:anywhere}
+
+/* Native Drupal dropbutton. Keep the primary action anchored; overlay the
+   secondary actions instead of changing the size of the table row. */
+.bc-bf-admin-table .bc-bf-operations{min-width:0}
 .bc-bf-operations .dropbutton-wrapper{margin:0!important;padding:0!important;min-height:0!important}
-.bc-bf-operations .dropbutton-widget,.js .bc-bf-operations .dropbutton-multiple .dropbutton-widget{position:relative!important;width:100%;border:1px solid #aebdcb;border-radius:4px;background:#fff;color:#122c48;padding-right:2rem}
+.bc-bf-operations .dropbutton-widget{position:relative;width:100%;border:1px solid #aebdcb;border-radius:4px;background:#fff;color:#122c48;padding-right:2rem}
+.js .bc-bf-operations .dropbutton-wrapper{position:relative;min-height:38px!important}
+.js .bc-bf-operations .dropbutton-multiple .dropbutton-widget{position:absolute!important;top:0;left:0;right:0;width:100%}
+.js .bc-bf-operations .dropbutton-multiple.open{z-index:100}
+.js .bc-bf-operations .dropbutton-multiple.open .dropbutton-widget{box-shadow:0 6px 16px #122c4826}
 .bc-bf-operations .dropbutton-single .dropbutton-widget{padding-right:0}
 .bc-bf-operations .dropbutton{list-style:none;padding:0;margin:0}
-.bc-bf-operations .dropbutton-action a{display:block;color:#122c48;padding:.5rem .65rem;text-decoration:none;font-size:.86rem;font-weight:600;white-space:normal}
+.bc-bf-operations .dropbutton-action a{display:flex;align-items:center;min-height:36px;color:#122c48;padding:6px 9px;text-decoration:none;font-size:.86rem;font-weight:600;white-space:normal;line-height:1.35}
 .bc-bf-operations .dropbutton-action a:hover{background:#e8eef4}
 .bc-bf-operations .secondary-action{border-top:1px solid #dce4eb}
 .bc-bf-operations .dropbutton-toggle{border-left:1px solid #dce4eb;width:2rem}
 .bc-bf-operations .dropbutton-toggle button{color:#122c48}
 .bc-bf-operations .dropbutton-toggle button:focus-visible,.bc-bf-operations a:focus-visible{outline:2px solid #a45000;outline-offset:-2px}
-.bc-bf-operations .dropbutton-multiple.open .dropbutton-toggle{bottom:auto;height:2.5rem}
+.bc-bf-operations .dropbutton-multiple.open .dropbutton-toggle{bottom:auto;height:36px}
+/* Desktop: let the dropdown overlay following rows and the table edge.
+   Narrow screens retain horizontal scrolling and reserve room at the end
+   for an open dropdown, including the last row. */
+@media(min-width:1100px){.bc-bf-admin-table{overflow:visible}}
+@media(max-width:1099px){.js .bc-bf-admin-table{padding-bottom:10rem}}
+
+/* Identical heights and alignment for filter fields and both buttons. */
+.bc-bf-admin .bc-bf-admin-filters{align-items:flex-end}
+.bc-bf-admin .bc-bf-admin-filters>div{min-width:0}
+.bc-bf-admin .bc-bf-admin-filters input,.bc-bf-admin .bc-bf-admin-filters select{box-sizing:border-box;height:46px;min-height:46px;padding:0 10px;line-height:normal}
+.bc-bf-admin .bc-bf-admin-filters .button{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:46px;min-height:46px;margin:0;padding:0 16px;border:1px solid #122c48;border-radius:4px;background:#122c48;color:#fff;text-decoration:none;font:inherit;font-weight:650;white-space:nowrap;cursor:pointer}
+.bc-bf-admin .bc-bf-admin-filters .button:hover{background:#214867;filter:none}
 .bc-bf-moderation{max-width:1000px}
 .bc-bf-back{display:inline-block;margin:0 0 1.25rem}
 .bc-bf-case,.bc-bf-review,.bc-bf-readonly{background:white;border:1px solid #dce4eb;border-radius:8px;padding:clamp(16px,3vw,30px);margin:0 0 1.5rem;min-width:0}
