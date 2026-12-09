@@ -34,7 +34,7 @@ bc_borgerforslag.admin:
   requirements:
     _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
   options:
-    _admin_route: true
+    _admin_route: false
     no_cache: true
 bc_borgerforslag.moderate:
   path: '/admin/content/bc-borgerforslag/{id}'
@@ -45,7 +45,7 @@ bc_borgerforslag.moderate:
     _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
     id: '\d+'
   options:
-    _admin_route: true
+    _admin_route: false
     no_cache: true
 bc_borgerforslag.settings:
   path: '/admin/config/content/bc-borgerforslag'
@@ -55,7 +55,8 @@ bc_borgerforslag.settings:
   requirements:
     _permission: 'administer bc borgerforslag'
   options:
-    _admin_route: true
+    _admin_route: false
+    no_cache: true
 
 bc_borgerforslag.export:
   path: '/admin/content/bc-borgerforslag/export'

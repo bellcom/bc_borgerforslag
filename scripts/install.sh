@@ -21,6 +21,7 @@ vendor/bin/drush --uri="$BC_SITE_URI" cset system.site page.front /borgerforslag
 vendor/bin/drush --uri="$BC_SITE_URI" cset system.date timezone.default Europe/Copenhagen -y
 if [[ ${2:-} == --demo ]]; then
   vendor/bin/drush --uri="$BC_SITE_URI" php:script "$PWD/scripts/setup-demo.php"
+  vendor/bin/drush --uri="$BC_SITE_URI" php:script "$PWD/scripts/extend-demo.php"
 fi
 vendor/bin/drush --uri="$BC_SITE_URI" cr
 vendor/bin/drush --uri="$BC_SITE_URI" status

@@ -91,3 +91,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bc-portal [role=alert],.bc-portal .messages{padding:1rem;background:#fff;border:1px solid var(--portal-line);margin-bottom:1rem;border-radius:4px}
 @media(max-width:900px){.bc-portal .bc-bf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bc-portal .bc-bf-hero{grid-template-columns:1fr}.bc-portal .bc-bf-hero-art{display:none}}
 @media(max-width:640px){.bc-portal-shell{width:calc(100% - 2rem)}.bc-portal-brandrow{align-items:flex-start;flex-direction:column;gap:10px}.bc-portal-account{gap:.65rem}.bc-portal-nav nav{gap:1rem}.bc-portal-nav a{font-size:.85rem;padding:10px 0}.bc-portal-main{padding-block:20px 36px}.bc-portal .bc-bf-grid,.bc-portal .bc-bf-detail,.bc-portal .bc-bf-steps,.bc-portal-footer-grid{grid-template-columns:1fr}.bc-portal .bc-bf-rules{gap:6px}.bc-portal .bc-bf-rules div{padding:10px}.bc-portal .bc-bf-rules strong{font-size:1.2rem}.bc-portal .bc-bf-rules span{font-size:.75rem}.bc-portal .bc-bf-card{padding:18px}.bc-portal-inner{overflow-x:auto}}
+
+/* Staff workspace shares the public portal identity. */
+.bc-portal-staff .bc-bf-admin{--bf-line:var(--portal-line);--bf-muted:var(--portal-muted);--bf-blue:var(--portal-blue)}
+.bc-portal-staff .bc-bf-admin-stat{background:#fff;color:var(--portal-navy)}
+.bc-portal-staff .bc-bf-admin-stat.is-selected{border-color:var(--portal-blue);box-shadow:inset 0 0 0 1px var(--portal-blue)}
+.bc-portal-staff .bc-bf-admin-list{background:#fff}
+.bc-portal-staff details{background:white;border:1px solid var(--portal-line);border-radius:8px;padding:1.5rem;margin:1.25rem 0}
+.bc-portal-staff summary{font-weight:700;color:var(--portal-navy);cursor:pointer}
+.bc-portal-staff .bc-bf-admin-filters input,.bc-portal-staff .bc-bf-admin-filters select{background:#fff}
