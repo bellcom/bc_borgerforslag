@@ -40,3 +40,18 @@ function bc_borgerforslag_mail($key, &$message, $params): void {
   $message['body'][] = 'Der er nyt vedrørende forslag nr. ' . (int)$params['id'] . '. Log ind på hjemmesiden for at læse mere.';
   $message['body'][] = \Drupal\Core\Url::fromRoute('bc_borgerforslag.mine', [], ['absolute'=>TRUE])->toString();
 }
+
+
+/** Implements hook_form_FORM_ID_alter() for the local staff login. */
+function bc_borgerforslag_form_user_login_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id): void {
+  $form['#submit'][] = 'bc_borgerforslag_staff_login_submit';
+}
+
+/** Redirect solution staff after successful core authentication. */
+function bc_borgerforslag_staff_login_submit(array &$form, \Drupal\Core\Form\FormStateInterface $form_state): void {
+  $account = \Drupal::currentUser();
+  if ($account->isAuthenticated() && (int) $account->id() !== 1 && ($account->hasPermission('moderate bc borgerforslag') || $account->hasPermission('administer bc borgerforslag'))) {
+    $form_state->setIgnoreDestination(TRUE);
+    $form_state->setRedirect('bc_borgerforslag.admin');
+  }
+}

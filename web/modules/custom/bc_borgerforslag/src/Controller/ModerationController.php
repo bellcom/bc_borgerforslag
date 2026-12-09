@@ -3,6 +3,7 @@
 namespace Drupal\bc_borgerforslag\Controller;
 
 use Drupal\bc_borgerforslag\ProposalStore;
+use Drupal\bc_borgerforslag\ModerationActions;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -49,8 +50,11 @@ final class ModerationController extends ControllerBase {
         'threshold' => $row['threshold'],
         'created' => \Drupal::service('date.formatter')->format((int) $row['created'], 'custom', 'd.m.Y', 'Europe/Copenhagen'),
         'url' => Url::fromRoute('bc_borgerforslag.moderate', ['id' => $row['id']])->toString(),
+        'operations' => ModerationActions::operations($row),
       ];
     }
+    // Keep the newest order within each group, but surface unreviewed work first.
+    usort($rows, static fn(array $a, array $b): int => (int) ($b['status'] === 'pending') <=> (int) ($a['status'] === 'pending'));
     $total = count($rows);
     $pager = \Drupal::service('pager.manager')->createPager($total, 20);
     $stats = [];
