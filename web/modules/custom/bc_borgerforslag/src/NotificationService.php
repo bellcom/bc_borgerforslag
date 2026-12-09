@@ -85,27 +85,66 @@ final class NotificationService {
     }
   }
 
-  /** Queue a synthetic test message, never using a proposal or arbitrary address. */
+  /** Resolve the current authorized account's own address. */
+  public function currentTestAddress(): string {
+    $account = \Drupal::currentUser();
+    if (!$account->isAuthenticated() || !$account->hasPermission('administer bc borgerforslag')) {
+      return '';
+    }
+    $address = trim((string) $account->getEmail());
+    if (!filter_var($address, FILTER_VALIDATE_EMAIL)) {
+      return '';
+    }
+    $domain = strtolower(substr(strrchr($address, '@'), 1));
+    if (preg_match('/(?:^|\.)(?:invalid|test|localhost|example)$/D', $domain) || in_array($domain, ['example.com', 'example.net', 'example.org'], TRUE)) {
+      return '';
+    }
+    return $address;
+  }
+
+  /** Compatibility wrapper for the previous form. */
   public function queueTest(string $event): bool {
-    if (!isset(self::EVENTS[$event]) || !$this->testAddress() || !\Drupal::currentUser()->hasPermission('administer bc borgerforslag')) {
-      return FALSE;
+    return $this->sendTest($event) === 'sent';
+  }
+
+  /** Send a synthetic test immediately, with no arbitrary recipient input. */
+  public function sendTest(string $event): string {
+    $to = $this->currentTestAddress();
+    if (!isset(self::EVENTS[$event]) || $to === '') {
+      return 'denied';
     }
     $lock = \Drupal::lock();
     if (!$lock->acquire('bc_borgerforslag.test_mail', 15)) {
-      return FALSE;
+      return 'busy';
     }
     try {
       $now = \Drupal::time()->getCurrentTime();
-      $recent = \Drupal::database()->select(self::TABLE, 'm')->condition('mode', 'test')->condition('created', $now - 3600, '>')->countQuery()->execute()->fetchField();
+      $db = \Drupal::database();
+      $recent = $db->select(self::TABLE, 'm')->condition('mode', 'test')->condition('created', $now - 3600, '>')->countQuery()->execute()->fetchField();
       if ((int) $recent >= 10) {
-        return FALSE;
+        return 'limited';
       }
-      $this->insert(0, $event, 'test', 'test', bin2hex(random_bytes(32)));
-      return TRUE;
+      $id = (int) $db->insert(self::TABLE)->fields([
+        'dedupe' => bin2hex(random_bytes(32)), 'proposal_id' => 0,
+        'event' => $event, 'audience' => 'account', 'mode' => 'test',
+        'status' => 'sending', 'attempts' => 1,
+        'created' => $now, 'changed' => $now, 'available' => $now,
+      ])->execute();
     }
     finally {
       $lock->release('bc_borgerforslag.test_mail');
     }
+    try {
+      $message = $this->render($event, ['id' => 123, 'deadline' => $now + 604800], TRUE);
+      $result = \Drupal::service('plugin.manager.mail')->mail('bc_borgerforslag', 'status', $to, 'da', $message, NULL, TRUE);
+      $status = !empty($result['result']) ? 'sent' : 'failed';
+    }
+    catch (\Throwable $e) {
+      $status = 'uncertain';
+      \Drupal::logger('bc_borgerforslag')->warning('Ukendt resultat for testmail @id.', ['@id' => $id]);
+    }
+    $this->update($id, ['status' => $status]);
+    return $status;
   }
 
   /** Render plain text only; never interpolate names, email, body or CPR. */
@@ -156,7 +195,12 @@ final class NotificationService {
     $mode = $item['mode'];
     $config = \Drupal::config('bc_borgerforslag.notifications');
     $template = $config->get('templates.' . $event) ?? [];
-    $test = $mode === 'test' || $mode === 'demo';
+    // Old queued manual tests have no authenticated account context.
+    if ($mode === 'test') {
+      $this->update($id, ['status' => 'skipped']);
+      return;
+    }
+    $test = $mode === 'demo';
     if (!isset(self::EVENTS[$event]) || ($mode !== 'test' && (!$this->enabled($mode) || empty($template['enabled']))) || ($test && !$this->testAddress())) {
       $this->update($id, ['status' => 'skipped']);
       return;
