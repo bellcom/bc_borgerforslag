@@ -22,6 +22,7 @@ final class NotificationTemplateForm extends FormBase {
     $form_state->set('event', $event);
     $template = $this->config('bc_borgerforslag.notifications')->get('templates.' . $event) ?? [];
     $service = \Drupal::service('bc_borgerforslag.notifications');
+    $address = $service->currentTestAddress();
     $form['#cache']['max-age'] = 0;
     $form['#attached']['library'][] = 'bc_borgerforslag/admin';
     $form['#attributes']['class'][] = 'bc-bf-moderation';
@@ -37,8 +38,8 @@ final class NotificationTemplateForm extends FormBase {
     $fields['actions'] = ['#type' => 'actions'];
     $fields['actions']['save'] = ['#type' => 'submit', '#value' => 'Gem skabelon', '#button_type' => 'primary'];
     $fields['actions']['preview'] = ['#type' => 'submit', '#value' => 'Forhåndsvis', '#submit' => ['::preview']];
-    $fields['actions']['test'] = ['#type' => 'submit', '#value' => 'Send test af gemt skabelon', '#submit' => ['::testMail'], '#disabled' => !$service->testAddress()];
-    $fields['test_help'] = ['#type' => 'item', '#plain_text' => $service->testAddress() ? 'Testmail bruger den gemte skabelon, fiktive data og den faste testadresse. Gem eventuelle ændringer først. Afsendes ved næste cron.' : 'En teknisk administrator skal konfigurere testadressen, før testmail kan sendes.'];
+    $fields['actions']['test'] = ['#type' => 'submit', '#value' => 'Send test af gemt skabelon', '#submit' => ['::testMail'], '#disabled' => $address === ''];
+    $fields['test_help'] = ['#type' => 'item', '#plain_text' => $address !== '' ? 'Testmail sendes straks til din brugeradresse: ' . $address . '. Den gemte skabelon bruges med fiktive data. Gem ændringer først.' : 'Din brugerkonto skal have en rigtig mailadresse, før du kan sende en testmail. Ret adressen på din brugerprofil.'];
     if ($preview = $form_state->get('preview')) {
       $form['preview'] = ['#type' => 'container', '#attributes' => ['class' => ['bc-bf-case']]];
       $form['preview']['heading'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => 'Forhåndsvisning (fiktive data)'];
@@ -80,11 +81,25 @@ final class NotificationTemplateForm extends FormBase {
   }
 
   public function testMail(array &$form, FormStateInterface $form_state): void {
-    if (\Drupal::service('bc_borgerforslag.notifications')->queueTest($form_state->get('event'))) {
-      $this->messenger()->addStatus('Testmail er lagt i kø til den faste testadresse. Se mailhistorikken efter cron.');
+    $service = \Drupal::service('bc_borgerforslag.notifications');
+    try {
+      $result = $service->sendTest($form_state->get('event'));
+      if ($result === 'sent') {
+        $this->messenger()->addStatus('Testmail til ' . $service->currentTestAddress() . ' er accepteret af mailtransporten.');
+      }
+      else {
+        $this->messenger()->addError(match ($result) {
+          'denied' => 'Du mangler adgang eller en gyldig mailadresse på din brugerkonto.',
+          'limited' => 'Grænsen på 10 testmails pr. time er nået.',
+          'busy' => 'En anden testmail er ved at blive oprettet. Prøv igen.',
+          'uncertain' => 'Mailtransportens resultat er ukendt. Se mailhistorikken, før du prøver igen.',
+          default => 'Mailtransporten afviste testmailen. Se mailhistorikken.',
+        });
+      }
     }
-    else {
-      $this->messenger()->addError('Testmail kunne ikke oprettes. Kontrollér testadressen og grænsen på 10 testmails pr. time.');
+    catch (\Throwable $e) {
+      \Drupal::logger('bc_borgerforslag')->error('Testmail kunne ikke behandles.');
+      $this->messenger()->addError('Testmail kunne ikke behandles. Kontrollér serverloggen og mailhistorikken.');
     }
     $form_state->setRedirect('bc_borgerforslag.notifications');
   }
