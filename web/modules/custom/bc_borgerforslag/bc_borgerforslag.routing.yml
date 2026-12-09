@@ -29,12 +29,24 @@ bc_borgerforslag.create:
 bc_borgerforslag.admin:
   path: '/admin/content/bc-borgerforslag'
   defaults:
-    _form: '\Drupal\bc_borgerforslag\Form\ModerationForm'
-    _title: 'Administrer borgerforslag'
+    _controller: '\Drupal\bc_borgerforslag\Controller\ModerationController::overview'
+    _title: 'Borgerforslag – administration'
   requirements:
-    _permission: 'administer bc borgerforslag'
+    _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
   options:
     _admin_route: true
+    no_cache: true
+bc_borgerforslag.moderate:
+  path: '/admin/content/bc-borgerforslag/{id}'
+  defaults:
+    _form: '\Drupal\bc_borgerforslag\Form\ModerationForm'
+    _title: 'Behandl borgerforslag'
+  requirements:
+    _permission: 'moderate bc borgerforslag+administer bc borgerforslag'
+    id: '\d+'
+  options:
+    _admin_route: true
+    no_cache: true
 bc_borgerforslag.settings:
   path: '/admin/config/content/bc-borgerforslag'
   defaults:

@@ -18,7 +18,7 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $variables['bc_create'] = $route === 'bc_borgerforslag.create';
   $variables['bc_mine'] = $route === 'bc_borgerforslag.mine';
   $variables['bc_logged_in'] = \Drupal::currentUser()->isAuthenticated();
-  $variables['bc_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag');
+  $variables['bc_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag') || \Drupal::currentUser()->hasPermission('moderate bc borgerforslag');
   // Header contains configuration and user-dependent links. Do not reuse
   // a cached header across authentication or permission boundaries.
   $variables['page']['#cache']['contexts'][] = 'user.roles:authenticated';

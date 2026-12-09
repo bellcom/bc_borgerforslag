@@ -69,3 +69,29 @@ function bc_borgerforslag_update_11001(): void {
   // Old data may contain demo votes. Never promote this DB to live.
   \Drupal::state()->set('bc_borgerforslag.demo_used', TRUE);
 }
+
+
+/**
+ * Installs solution-specific roles, without granting site administrator access.
+ */
+function bc_borgerforslag_create_staff_roles(): void {
+  $common = ['access content', 'access administration pages', 'view the administration theme', 'moderate bc borgerforslag'];
+  foreach ([
+    'bc_borgerforslag_moderator' => ['BC Borgerforslag – moderator', $common],
+    'bc_borgerforslag_admin' => ['BC Borgerforslag – kundeadministrator', array_merge($common, ['administer bc borgerforslag'])],
+  ] as $id => [$label, $permissions]) {
+    if (!\Drupal\user\Entity\Role::load($id)) {
+      \Drupal\user\Entity\Role::create(['id' => $id, 'label' => $label, 'is_admin' => FALSE, 'permissions' => $permissions])->save();
+    }
+  }
+}
+
+/** Implements hook_install(). */
+function bc_borgerforslag_install(): void {
+  bc_borgerforslag_create_staff_roles();
+}
+
+/** Add separate moderator and customer administrator roles. */
+function bc_borgerforslag_update_11002(): void {
+  bc_borgerforslag_create_staff_roles();
+}

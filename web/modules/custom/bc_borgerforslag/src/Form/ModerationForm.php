@@ -20,15 +20,20 @@ final class ModerationForm extends FormBase {
     return 'bc_borgerforslag_moderation';
   }
 
-  public function buildForm(array $form, FormStateInterface $form_state): array {
+  public function buildForm(array $form, FormStateInterface $form_state, $id = NULL): array {
     $form['#cache']['max-age'] = 0;
-    $form['settings'] = Link::createFromRoute('Indstillinger', 'bc_borgerforslag.settings')->toRenderable();
-    $form['export'] = Link::createFromRoute('Download oversigt (CSV)', 'bc_borgerforslag.export')->toRenderable();
+    $form['back'] = Link::createFromRoute('← Tilbage til alle forslag', 'bc_borgerforslag.admin')->toRenderable();
+    $row = $this->store->find((int) $id);
+    if (!$row) {
+      throw new \Symfony\Component\HttpKernel\Exception\NotFoundHttpException();
+    }
+    $form_state->set('proposal_id', (int) $id);
+    $form['#attached']['library'][] = 'bc_borgerforslag/admin';
     $form['intro'] = ['#plain_text' => 'Læs forslaget, kontrollér personoplysninger og kommunalt ansvarsområde før offentliggørelse. Offentlige beslutningsnoter må ikke indeholde fortrolige oplysninger.'];
-    foreach ($this->store->all(FALSE) as $row) {
+    foreach ([$row] as $row) {
       $id = (int) $row['id'];
       $next = ProposalStore::TRANSITIONS[$row['status']] ?? [];
-      $form['p_' . $id] = ['#type' => 'details', '#title' => sprintf('#%d – %s (%s, %d/%d)', $id, $row['title'], ProposalStore::LABELS[$row['status']], $row['votes'], $row['threshold']), '#open' => $row['status'] === 'pending'];
+      $form['p_' . $id] = ['#type' => 'details', '#title' => sprintf('#%d – %s (%s, %d/%d)', $id, $row['title'], ProposalStore::LABELS[$row['status']], $row['votes'], $row['threshold']), '#open' => TRUE];
       $item = &$form['p_' . $id];
       $item['author'] = ['#plain_text' => 'Forslagsstiller: ' . $row['author_name']];
       $item['body'] = ['#type' => 'item', '#title' => 'Forslag', '#plain_text' => $row['body']];
@@ -50,7 +55,7 @@ final class ModerationForm extends FormBase {
   }
 
   public function validateForm(array &$form, FormStateInterface $form_state): void {
-    $id = (int) ($form_state->getTriggeringElement()['#proposal_id'] ?? 0);
+    $id = (int) $form_state->get('proposal_id');
     $values = $form_state->getValue('p_' . $id) ?? [];
     $url = trim((string) ($values['agenda'] ?? ''));
     if ($url !== '' && (!str_starts_with($url, 'https://') || !\Drupal\Component\Utility\UrlHelper::isValid($url, TRUE))) { $form_state->setErrorByName('p_' . $id . '][agenda', 'Anvend et gyldigt HTTPS-link.'); }
@@ -61,8 +66,11 @@ final class ModerationForm extends FormBase {
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
-    $id = (int) ($form_state->getTriggeringElement()['#proposal_id'] ?? 0);
+    $id = (int) $form_state->get('proposal_id');
     $values = $form_state->getValue('p_' . $id) ?? [];
+    if (!$this->currentUser()->hasPermission('moderate bc borgerforslag') && !$this->currentUser()->hasPermission('administer bc borgerforslag')) {
+      throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
+    }
     if ($this->store->transition($id, (string) ($values['next'] ?? ''), trim((string) ($values['note'] ?? '')), (int) $this->currentUser()->id(), (string) ($values['meeting'] ?? ''), trim((string) ($values['agenda'] ?? '')))) {
       $this->messenger()->addStatus('Status er opdateret.');
     }

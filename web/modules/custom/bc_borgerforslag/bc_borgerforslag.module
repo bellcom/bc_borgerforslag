@@ -10,6 +10,10 @@
  */
 function bc_borgerforslag_theme(): array {
   return [
+    'bc_borgerforslag_admin_dashboard' => [
+      'variables' => ['stats' => [], 'rows' => [], 'statuses' => [], 'status' => 'all', 'author_type' => 'all', 'q' => '', 'total' => 0, 'dashboard_url' => '', 'settings_url' => '', 'export_url' => '', 'pager' => []],
+      'template' => 'bc-borgerforslag-admin-dashboard',
+    ],
     'bc_borgerforslag_overview' => [
       'variables' => ['municipality' => '', 'threshold' => 0, 'days' => 0, 'minimum_age' => 0, 'demo' => FALSE, 'create_url' => '', 'mine_url' => '', 'groups' => []],
       'template' => 'bc-borgerforslag-overview',

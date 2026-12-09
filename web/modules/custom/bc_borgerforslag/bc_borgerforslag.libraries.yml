@@ -2,3 +2,7 @@ public:
   css:
     theme:
       css/borgerforslag.css: {}
+admin:
+  css:
+    theme:
+      css/admin.css: {}

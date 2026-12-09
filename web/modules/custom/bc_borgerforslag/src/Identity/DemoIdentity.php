@@ -23,8 +23,14 @@ final class DemoIdentity implements IdentityInterface {
     if (!$config->get('demo_mode') || !$this->account->isAuthenticated() || !$this->account->hasPermission('participate in bc borgerforslag demo')) {
       return NULL;
     }
+    $person = $this->account->hasPermission('participate in bc borgerforslag demo person');
+    $organisation = $this->account->hasPermission('participate as bc borgerforslag demo organisation');
+    // Staff and ambiguous demo accounts must not be treated as citizens.
+    if ($person === $organisation || $this->account->hasPermission('moderate bc borgerforslag') || $this->account->hasPermission('administer bc borgerforslag')) {
+      return NULL;
+    }
     \Drupal::state()->set('bc_borgerforslag.demo_used', TRUE);
-    if ($this->account->hasPermission('participate as bc borgerforslag demo organisation') && !$this->account->hasPermission('participate in bc borgerforslag demo person')) {
+    if ($organisation) {
       return ['type' => 'organisation', 'subject' => 'demo-org:' . $this->account->id(), 'name' => 'Fiktiv virksomhed ApS', 'municipality' => (string) $config->get('municipality_code')];
     }
     return [

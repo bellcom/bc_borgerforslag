@@ -2,7 +2,7 @@ participate in bc borgerforslag demo:
   title: 'Deltag i borgerforslag med DEMO-identitet'
   restrict access: true
 administer bc borgerforslag:
-  title: 'Administrer borgerforslag og indstillinger'
+  title: 'Administrer BC Borgerforslag og systemindstillinger'
   restrict access: true
 
 participate as bc borgerforslag demo organisation:
@@ -10,4 +10,9 @@ participate as bc borgerforslag demo organisation:
   restrict access: true
 participate in bc borgerforslag demo person:
   title: 'DEMO: participate as private person'
+  restrict access: true
+
+moderate bc borgerforslag:
+  title: 'Behandl og godkend borgerforslag'
+  description: 'Se alle forslag, godkend, afvis og registrer politisk behandling.'
   restrict access: true
