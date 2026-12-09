@@ -22,11 +22,11 @@ final class NemloginSession {
     return is_string($cpr) && preg_match('/^[0-9]{6}-?[0-9]{4}$/D', $cpr) ? 'person' : NULL;
   }
 
-  public static function subject(string $type, string $identifier): string {
-    if (!in_array($type, ['person', 'organisation'], TRUE)) {
+  public static function subject(string $type, string $identifier, string $environment = 'live'): string {
+    if (!in_array($type, ['person', 'organisation'], TRUE) || !in_array($environment, ['live', 'test'], TRUE)) {
       throw new \InvalidArgumentException('Invalid identity type.');
     }
-    return hash_hmac('sha256', 'bc_borgerforslag:external:v1:' . $type . ':' . $identifier, Settings::getHashSalt());
+    return hash_hmac('sha256', ($environment === 'test' ? 'bc_borgerforslag:external-test:v1:' : 'bc_borgerforslag:external:v1:') . $type . ':' . $identifier, Settings::getHashSalt());
   }
 
   public static function bind(int $uid, array $identity): void {
@@ -52,8 +52,19 @@ final class NemloginSession {
     if (!is_array($identity) || !is_string($identity['subject'] ?? NULL) || !preg_match('/^[a-f0-9]{64}$/D', $identity['subject']) || !in_array($identity['type'] ?? '', ['person', 'organisation'], TRUE)) {
       return NULL;
     }
-    if ($identity['type'] === 'organisation' ? !IntegrationReadiness::companyAllowed() : !IntegrationReadiness::registerConfigured('cpr_lookup', IntegrationReadiness::CPR)) {
+    $environment = $identity['environment'] ?? NULL;
+    if (!is_string($environment) || !IntegrationReadiness::typeAllowed($identity['type'], $environment)) {
       return NULL;
+    }
+    if ($environment === 'test') {
+      $allowed = FALSE;
+      foreach (IntegrationReadiness::testIds($identity['type']) as $id) {
+        if (hash_equals(self::subject($identity['type'], $id, 'test'), $identity['subject'])) {
+          $allowed = TRUE;
+          break;
+        }
+      }
+      if (!$allowed) { return NULL; }
     }
     $uid = \Drupal::database()->select('bc_borgerforslag_identity', 'i')->fields('i', ['uid'])->condition('subject', $identity['subject'])->condition('type', $identity['type'])->execute()->fetchField();
     return (int) $uid === (int) $account->id() ? $identity : NULL;

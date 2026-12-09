@@ -13,7 +13,7 @@ if [[ -f composer.lock ]]; then composer install --no-interaction --prefer-dist;
 # Use PDO to refuse an existing database; credentials remain in environment.
 php scripts/check-empty-db.php
 vendor/bin/drush --uri="$BC_SITE_URI" site:install standard --db-url="$BC_DB_URL" --site-name='BC Borgerforslag' --account-name=admin --account-pass="$BC_ADMIN_PASSWORD" -y
-vendor/bin/drush --uri="$BC_SITE_URI" en bc_borgerforslag admin_toolbar admin_toolbar_tools -y
+vendor/bin/drush --uri="$BC_SITE_URI" en bc_borgerforslag admin_toolbar admin_toolbar_tools os2web_nemlogin os2web_datalookup os2web_key os2web_audit -y
 vendor/bin/drush --uri="$BC_SITE_URI" theme:enable gin bc_borgerforslag_frontend -y
 vendor/bin/drush --uri="$BC_SITE_URI" cset system.theme default bc_borgerforslag_frontend -y
 vendor/bin/drush --uri="$BC_SITE_URI" cset system.theme admin gin -y

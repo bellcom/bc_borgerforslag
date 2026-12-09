@@ -13,8 +13,10 @@ final class IntegrationsController extends ControllerBase {
     $modules = Readiness::modules();
     $demo = Readiness::demoBlocked();
     $live = Readiness::liveAllowed();
-    $cpr = Readiness::registerConfigured('cpr_lookup', Readiness::CPR);
-    $cvr = Readiness::registerConfigured('cvr_lookup', Readiness::CVR);
+    $test = Readiness::testAllowed();
+    $environment = $demo ? 'test' : 'live';
+    $cpr = Readiness::registerConfigured('cpr_lookup', Readiness::CPR, $environment);
+    $cvr = Readiness::registerConfigured('cvr_lookup', Readiness::CVR, $environment);
     $build = [
       '#cache' => ['max-age' => 0],
       '#attached' => ['library' => ['bc_borgerforslag/admin']],
@@ -24,8 +26,8 @@ final class IntegrationsController extends ControllerBase {
     $build['intro'] = [
       '#type' => 'container',
       '#attributes' => ['class' => ['bc-bf-case']],
-      'heading' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $demo ? 'Demotilstand – live spærret' : ($live ? 'Live-login tilladt' : 'Live-integrationer spærret')],
-      'text' => ['#plain_text' => $demo ? 'Denne database indeholder eller har indeholdt demodata. Rigtige identiteter må kun testes på en separat installation.' : 'Live kræver godkendt providerflow, registeraftaler og serverkonfiguration.'],
+      'heading' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $demo ? ($test ? 'Demotilstand og integrationstest – live spærret' : 'Demotilstand – live spærret') : ($live ? 'Live-login tilladt' : 'Live-integrationer spærret')],
+      'text' => ['#plain_text' => $demo ? 'Demoen kan bruges med godkendte testidentiteter, når testgateway, testendpoints og tilladte identiteter er angivet i serverkonfigurationen. Produktionsopslag er spærret.' : 'Live kræver godkendt providerflow, registeraftaler og serverkonfiguration.'],
       'note' => ['#plain_text' => 'Status nedenfor kontrollerer lokal konfiguration, ikke forbindelsen til eksterne tjenester. Der foretages ingen CPR- eller CVR-opslag.'],
     ];
     $rows = [];
@@ -56,7 +58,8 @@ final class IntegrationsController extends ControllerBase {
         'Virksomhedsforslag: ' . ($config->get('allow_organisations') ? 'Tilladt' : 'Ikke tilladt'),
         'Lokalt CVR-adressekrav: ' . ($config->get('local_organisations') ? 'Ja' : 'Nej'),
         'Virksomheder kan aldrig afgive stemmer.',
-        'Virksomhedslogin: ' . (Readiness::companyAllowed() ? 'Tilladt i serverkonfiguration' : 'Spærret'),
+        'Integrationstest: ' . ($test ? 'Tilladt' : 'Afventer godkendt testkonfiguration'),
+        'Virksomhedslogin: ' . (($test && Readiness::testRegisterAllowed('organisation')) || Readiness::companyAllowed() ? 'Tilladt i serverkonfiguration' : 'Spærret'),
       ]],
       'edit' => ['#type' => 'link', '#title' => 'Rediger deltagelsesregler', '#url' => Url::fromRoute('bc_borgerforslag.settings'), '#attributes' => ['class' => ['button']]],
     ];

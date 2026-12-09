@@ -7,7 +7,7 @@ foreach (['621' => '0621', '0706' => '0706', '0' => NULL, '' => NULL, 'abcd' => 
     throw new RuntimeException('Kommunekodekontrol fejlede.');
   }
 }
-if (Readiness::demoBlocked() && (Readiness::liveAllowed() || Readiness::companyAllowed() || (new Os2Identity())->verifiedIdentity() !== NULL)) {
+if (Readiness::demoBlocked() && (Readiness::liveAllowed() || Readiness::companyAllowed() || Readiness::environment() === 'live')) {
   throw new RuntimeException('Live-integration er mulig i demo.');
 }
 $manager = \Drupal::service('access_manager');
@@ -53,7 +53,7 @@ echo "Identity mapping, claim types, return URL and demo provisioning block: OK.
 if (\Drupal\bc_borgerforslag\Identity\NemloginSession::subject('person', '0101011234') === \Drupal\bc_borgerforslag\Identity\NemloginSession::subject('organisation', '0101011234')) {
   throw new RuntimeException('Identity types must have distinct subject keys.');
 }
-if (Readiness::demoBlocked()) {
+if (Readiness::environment() === NULL) {
   $switcher = \Drupal::service('account_switcher');
   $switcher->switchTo(new AnonymousUserSession());
   try {
@@ -65,4 +65,15 @@ if (Readiness::demoBlocked()) {
   }
   finally { $switcher->switchBack(); }
 }
-echo "Subject separation and external login block: OK.\n";
+echo "Subject separation and disabled login block: OK.\n";
+
+if (\Drupal\bc_borgerforslag\Identity\NemloginSession::subject('person', '0101011234', 'test') === \Drupal\bc_borgerforslag\Identity\NemloginSession::subject('person', '0101011234', 'live')) {
+  throw new RuntimeException('Test and live identities must be separate.');
+}
+if (Readiness::testClaimAllowed('person', 'not-an-identifier') || Readiness::testClaimAllowed('unknown', '12345678')) {
+  throw new RuntimeException('Invalid test identity permitted.');
+}
+if (Readiness::testAllowed() && (Readiness::liveAllowed() || !Readiness::demoBlocked())) {
+  throw new RuntimeException('Test and live must never overlap.');
+}
+echo "Test/live identity separation: OK. External login mode: " . (Readiness::environment() ?? 'disabled') . "\n";

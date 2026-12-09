@@ -24,21 +24,21 @@ final class NemloginController extends ControllerBase {
   }
 
   public function start(Request $request): TrustedRedirectResponse {
-    if (!IntegrationReadiness::liveAllowed() || !$this->currentUser()->isAnonymous()) {
+    if (IntegrationReadiness::environment() === NULL || !$this->currentUser()->isAnonymous()) {
       throw new AccessDeniedHttpException();
     }
     $options = IntegrationReadiness::providerOptions();
     $request->query->remove('destination');
     $state = bin2hex(random_bytes(32));
     NemloginSession::clear();
-    $request->getSession()->set(NemloginSession::PENDING, ['state' => $state, 'issued' => time(), 'return' => self::returnPath($request->query->get('return'))]);
+    $request->getSession()->set(NemloginSession::PENDING, ['state' => $state, 'issued' => time(), 'environment' => IntegrationReadiness::environment(), 'provider' => hash('sha256', serialize($options)), 'return' => self::returnPath($request->query->get('return'))]);
     $forward = Url::fromRoute('bc_borgerforslag.nemlogin_callback', ['state' => $state], ['absolute' => TRUE])->toString();
     $url = rtrim($options['idp_base_url'], '/') . '/nemlogin.php?' . http_build_query(['mnemo' => $options['mnemo'], 'forward' => $forward], '', '&', PHP_QUERY_RFC3986);
     return $this->privateRedirect(new TrustedRedirectResponse($url));
   }
 
   public function callback(Request $request, string $state): LocalRedirectResponse|TrustedRedirectResponse {
-    if (!IntegrationReadiness::liveAllowed() || !$this->currentUser()->isAnonymous()) {
+    if (IntegrationReadiness::environment() === NULL || !$this->currentUser()->isAnonymous()) {
       throw new AccessDeniedHttpException();
     }
     // The core redirect subscriber must not use a supplied destination.
@@ -68,6 +68,9 @@ final class NemloginController extends ControllerBase {
       $lock->release($lockName);
     }
     $options = IntegrationReadiness::providerOptions();
+    if (($pending['environment'] ?? NULL) !== IntegrationReadiness::environment() || ($pending['provider'] ?? NULL) !== hash('sha256', serialize($options))) {
+      throw new AccessDeniedHttpException();
+    }
     try {
       $token = $request->query->get('token');
       $mnemo = $request->query->get('mnemo');

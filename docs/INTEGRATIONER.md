@@ -43,3 +43,25 @@ BC bruger den eksisterende Bellcom REST-gateways kontrakt og OS2webs konfigurati
 Fortsat spærret indtil gatewayens tokenbinding, replaybeskyttelse, session/callback, gateway-logout, privat/erhvervskontekst, registeraftaler, dataminimering og logning er verificeret på separat testinstallation. Callbackens URL kan indeholde et token; konfigurer server/proxy-logning så tokens ikke registreres, før flowet aktiveres. Gatewayens støtte for state i forward-URL og GET-callback skal bekræftes. Brug aldrig demodatabasen til dette. 
 
 Der foretages ingen ændringer eller patches i eksterne moduler. Callbacken er en BC-specifik adapter til den eksisterende gateway, ikke en ny MitID-/SAML-provider. Callback-state forbruges én gang i en lokal expirable key/value-store. Redirects er no-store/no-referrer, men dette erstatter ikke konfiguration af adgangslogs. Konti er uden særlige roller. Ved udløb skal borgeren logge ud og ind igen. Ingen eksisterende lokale medarbejderkonti kobles automatisk.
+
+
+## Integrationstest på den eksisterende demo (erstatter anbefalingen om separat testsite)
+
+Installationsscriptet aktiverer OS2web NemLog-in, Datalookup, Key og Audit uden at ændre deres kildekode. Teknisk administrator konfigurerer upstream-modulerne som normalt. Brug Bellcoms godkendte testgateway/mnemo og serviceaftaler, ikke produktionsoplysninger. Vælg testtilstand i Serviceplatformens CPR/CVR-plugins og sæt standardplugins til henholdsvis serviceplatformen_cpr_extended og serviceplatformen_cvr. Deaktivér fast test-CPR-erstatning. Behold demo_mode = true. Live skal være slået fra.
+
+I en lokal settings.php/settings.local.php (ikke Git) skal teknisk administrator godkende præcist følgende konfiguration. Erstat alle tomme værdier med godkendte værdier; tomme værdier giver ingen adgang. CPR/CVR skal være strenge uden bindestreger; kun godkendte syntetiske testidentiteter må angives. Undlad at lægge produktions-CPR i listen. Registeropslag foretages kun efter en tilladt identitet og kun med konfigureret testendpoint. Kun ét register behøver at være klargjort for at teste denne identitetstype.
+
+    $settings['bc_borgerforslag_live_enabled'] = FALSE;
+    $settings['bc_borgerforslag_integration_test'] = [
+      'enabled' => TRUE,
+      'gateway' => '',
+      'mnemo' => '',
+      'cpr_lookup_endpoint' => '',
+      'cvr_lookup_endpoint' => '',
+      'cpr_ids' => [],
+      'cvr_ids' => [],
+    ];
+
+Testidentiteter får særskilte HMAC-nøgler og generiske offentlige navne. Testforslag/støtter gemmes i demodatabasen, og eksisterende demomailregler gælder. Den oprindelige demo-loginmulighed bevares. En konto kan ikke genbruges på tværs af test og live. Slå test fra ved at sætte enabled til FALSE og rydde cache. Produktionsbrug af denne demodatabase er fortsat spærret.
+
+Før første login skal teknisk administrator kontrollere, at gateway og aftaler tillader denne callback og at ingen tokens registreres i adgangslogs. Upstream ServiceplatformenBase::query logger CPR/CVR til os2web_audit, og derfor må kun syntetiske testidentiteter benyttes her. Ingen upstream-patch; separat produktionsvurdering af auditlog og databehandling kræves. Koden foretager ikke et eksternt sundhedstjek på integrationsoversigten.

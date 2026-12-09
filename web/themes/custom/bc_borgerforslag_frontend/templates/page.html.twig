@@ -17,7 +17,10 @@
             <span class="bc-portal-identity-text"><strong>{{ bc_account_name }}</strong><small>{{ bc_account_role }}</small></span>
           {% if bc_admin %}</a>{% else %}</div>{% endif %}
           <a class="bc-portal-account-button" href="{{ path('user.logout') }}">Log ud</a>
-        {% elseif bc_demo %}<a href="{{ path('user.login') }}">Log ind (demo)</a>{% elseif bc_live_login %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.nemlogin_start') }}">Log ind med MitID</a>{% endif %}
+        {% else %}
+          {% if bc_demo %}<a href="{{ path('user.login') }}">Log ind (demo)</a>{% endif %}
+          {% if bc_test_login or bc_live_login %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.nemlogin_start') }}">{{ bc_test_login ? 'MitID (test)' : 'Log ind med MitID' }}</a>{% endif %}
+        {% endif %}
         {% if bc_admin %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.overview') }}">Offentlig portal <span aria-hidden="true">→</span></a>{% else %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.mine') }}">Mine forslag <span aria-hidden="true">→</span></a>{% endif %}
       </nav>
     </div>
@@ -35,7 +38,7 @@
       </nav>
     </div>
   </header>
-  {% if bc_demo %}<div class="bc-portal-demo"><div class="bc-portal-shell"><strong>Demonstrationsløsning</strong> · Alle identiteter og forslag er fiktive.</div></div>{% endif %}
+  {% if bc_demo %}<div class="bc-portal-demo"><div class="bc-portal-shell"><strong>Demonstrationsløsning</strong> · Alle forslag er fiktive.{% if bc_test_login %} Integrationstest med godkendte testidentiteter er aktiv.{% endif %}</div></div>{% endif %}
   <main id="main-content" class="bc-portal-main bc-portal-shell{% if bc_staff_page %} bc-portal-staff{% endif %}">
     {{ page.highlighted }}
     {% if not bc_overview and not bc_detail %}

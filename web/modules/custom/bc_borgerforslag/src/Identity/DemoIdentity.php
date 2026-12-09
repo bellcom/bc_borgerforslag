@@ -17,9 +17,11 @@ final class DemoIdentity implements IdentityInterface {
 
   public function verifiedIdentity(): ?array {
     $config = $this->configFactory->get('bc_borgerforslag.settings');
-    if (\Drupal\Core\Site\Settings::get('bc_borgerforslag_live_enabled', FALSE)) {
-      return (new Os2Identity())->verifiedIdentity();
+    if (IntegrationReadiness::environment() !== NULL) {
+      $identity = (new Os2Identity())->verifiedIdentity();
+      if ($identity !== NULL || IntegrationReadiness::liveAllowed()) { return $identity; }
     }
+    if (\Drupal\Core\Site\Settings::get('bc_borgerforslag_live_enabled', FALSE)) { return NULL; }
     if (!$config->get('demo_mode') || !$this->account->isAuthenticated() || !$this->account->hasPermission('participate in bc borgerforslag demo')) {
       return NULL;
     }

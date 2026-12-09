@@ -50,7 +50,7 @@ final class IntegrationReadiness {
       && !parse_url($url, PHP_URL_USER) && !parse_url($url, PHP_URL_PASS);
   }
 
-  public static function registerConfigured(string $group, string $expected): bool {
+  public static function registerConfigured(string $group, string $expected, string $environment = 'live'): bool {
     if (!\Drupal::moduleHandler()->moduleExists('os2web_datalookup')) {
       return FALSE;
     }
@@ -60,16 +60,27 @@ final class IntegrationReadiness {
     }
     $config = \Drupal::config('os2web_datalookup.' . $expected);
     $mode = $config->get('mode_selector');
-    if (!in_array($mode, [0, '0'], TRUE) || !empty($config->get('test_mode_fixed_cpr'))) {
+    if (!in_array($environment, ['live', 'test'], TRUE)
+      || !in_array($mode, $environment === 'test' ? [1, '1'] : [0], TRUE)
+      || !empty($config->get('test_mode_fixed_cpr'))) {
       return FALSE;
     }
-    foreach (['serviceagreementuuid', 'serviceuuid', 'usersystemuuid', 'useruuid', 'wsdl', 'location'] as $key) {
+    $location = $environment === 'test' ? 'location_test' : 'location';
+    foreach (['serviceagreementuuid', 'serviceuuid', 'usersystemuuid', 'useruuid', 'accountinginfo', 'wsdl', $location] as $key) {
       if (empty($config->get($key))) {
         return FALSE;
       }
     }
     // This is a configuration check, not a certificate or endpoint test.
-    return self::https($config->get('location'));
+    if (!self::https($config->get($location))) {
+      return FALSE;
+    }
+    if ($environment === 'test') {
+      $test = self::testOptions();
+      $endpoint = $test[$group . '_endpoint'] ?? NULL;
+      return self::https($endpoint) && $config->get($location) === $endpoint;
+    }
+    return TRUE;
   }
 
   public static function demoBlocked(): bool {
@@ -89,6 +100,62 @@ final class IntegrationReadiness {
     return self::liveAllowed()
       && Settings::get('bc_borgerforslag_company_context_verified', FALSE) === TRUE
       && self::registerConfigured('cvr_lookup', self::CVR);
+  }
+
+  /** Deployment-only opt-in. Never store test IDs in exported config. */
+  public static function testOptions(): array {
+    $options = Settings::get('bc_borgerforslag_integration_test', []);
+    return is_array($options) ? $options : [];
+  }
+
+  public static function testAllowed(): bool {
+    $test = self::testOptions();
+    $provider = self::providerOptions();
+    return ($test['enabled'] ?? FALSE) === TRUE
+      && \Drupal::config('bc_borgerforslag.settings')->get('demo_mode') === TRUE
+      && Settings::get('bc_borgerforslag_live_enabled', FALSE) === FALSE
+      && !in_array(FALSE, self::modules(), TRUE)
+      && $provider !== NULL
+      && ($test['gateway'] ?? NULL) === $provider['idp_base_url']
+      && ($test['mnemo'] ?? NULL) === $provider['mnemo']
+      && (self::testRegisterAllowed('person') || self::testRegisterAllowed('organisation'));
+  }
+
+  public static function testRegisterAllowed(string $type): bool {
+    return match ($type) {
+      'person' => self::testIds('person') !== [] && self::registerConfigured('cpr_lookup', self::CPR, 'test'),
+      'organisation' => self::testIds('organisation') !== [] && self::registerConfigured('cvr_lookup', self::CVR, 'test'),
+      default => FALSE,
+    };
+  }
+
+  public static function testIds(string $type): array {
+    $ids = self::testOptions()[match ($type) {
+      'person' => 'cpr_ids',
+      'organisation' => 'cvr_ids',
+      default => '',
+    }] ?? [];
+    if (!is_array($ids) || !in_array($type, ['person', 'organisation'], TRUE)) { return []; }
+    return array_values(array_filter($ids, static fn($id) => is_string($id) && preg_match($type === 'person' ? '/^[0-9]{10}$/D' : '/^[0-9]{8}$/D', $id)));
+  }
+
+  public static function testClaimAllowed(string $type, string $id): bool {
+    return in_array($id, self::testIds($type), TRUE);
+  }
+
+  public static function environment(): ?string {
+    if (self::liveAllowed()) { return 'live'; }
+    return self::testAllowed() ? 'test' : NULL;
+  }
+
+  public static function typeAllowed(string $type, string $environment): bool {
+    if (self::environment() !== $environment) { return FALSE; }
+    if ($environment === 'test') { return self::testRegisterAllowed($type); }
+    return match ($type) {
+      'person' => self::registerConfigured('cpr_lookup', self::CPR),
+      'organisation' => self::companyAllowed(),
+      default => FALSE,
+    };
   }
 
   public static function municipality(mixed $code): ?string {

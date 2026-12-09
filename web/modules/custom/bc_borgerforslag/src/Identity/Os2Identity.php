@@ -9,7 +9,7 @@ use Drupal\os2web_datalookup\Plugin\os2web\DataLookup\ServiceplatformenCVR;
 final class Os2Identity implements IdentityInterface {
 
   public function verifiedIdentity(): ?array {
-    if (!IntegrationReadiness::liveAllowed()) {
+    if (IntegrationReadiness::environment() === NULL) {
       return NULL;
     }
     return NemloginSession::identity();
@@ -20,14 +20,17 @@ final class Os2Identity implements IdentityInterface {
    * Raw claims are transient; the session and mapping contain a keyed digest.
    */
   public function verifyClaims(array $claims): ?array {
-    if (!IntegrationReadiness::liveAllowed()) {
+    if (IntegrationReadiness::environment() === NULL) {
       return NULL;
     }
     try {
+      $environment = IntegrationReadiness::environment();
       $type = NemloginSession::claimType($claims);
+      if ($environment === NULL || $type === NULL || !IntegrationReadiness::typeAllowed($type, $environment)) { return NULL; }
+      $identifier = $type === 'person' ? str_replace('-', '', $claims['cpr']) : $claims['cvr'];
+      if ($environment === 'test' && !IntegrationReadiness::testClaimAllowed($type, $identifier)) { return NULL; }
       $manager = \Drupal::service('plugin.manager.os2web_datalookup');
       if ($type === 'organisation') {
-        if (!IntegrationReadiness::companyAllowed()) { return NULL; }
         $cvr = (string) $claims['cvr'];
         $plugin = $manager->createDefaultInstanceByGroup('cvr_lookup');
         if (!$plugin instanceof ServiceplatformenCVR) { return NULL; }
@@ -36,9 +39,9 @@ final class Os2Identity implements IdentityInterface {
         $municipality = IntegrationReadiness::municipality($result['company_municipalitycode'] ?? NULL);
         $name = trim((string) ($result['company_name'] ?? ''));
         if ($name === '' || $municipality === NULL) { return NULL; }
-        return ['type' => 'organisation', 'subject' => NemloginSession::subject('organisation', $cvr), 'name' => $name, 'municipality' => $municipality];
+        return ['type' => 'organisation', 'subject' => NemloginSession::subject('organisation', $cvr, $environment), 'environment' => $environment, 'name' => $environment === 'test' ? 'Testvirksomhed' : $name, 'municipality' => $municipality];
       }
-      if ($type !== 'person' || !IntegrationReadiness::registerConfigured('cpr_lookup', IntegrationReadiness::CPR)) { return NULL; }
+      if ($type !== 'person') { return NULL; }
       $cpr = str_replace('-', '', (string) $claims['cpr']);
       $plugin = $manager->createDefaultInstanceByGroup('cpr_lookup');
       if (!$plugin instanceof ServiceplatformenCPRExtended) { return NULL; }
@@ -52,7 +55,7 @@ final class Os2Identity implements IdentityInterface {
       $birthday = new \DateTimeImmutable($birth->format('Y-m-d'), new \DateTimeZone('Europe/Copenhagen'));
       $name = $result->isNameAddressProtected() ? 'Navnebeskyttet borger' : trim($result->getName());
       if ($name === '') { return NULL; }
-      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr), 'name' => $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y];
+      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr, $environment), 'environment' => $environment, 'name' => $environment === 'test' ? 'Testborger' : $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y];
     }
     catch (\Throwable) {
       \Drupal::logger('bc_borgerforslag')->warning('Identitets- eller registerverifikation mislykkedes.');

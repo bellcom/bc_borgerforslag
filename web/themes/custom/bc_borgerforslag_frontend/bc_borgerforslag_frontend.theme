@@ -18,6 +18,7 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $variables['bc_create'] = $route === 'bc_borgerforslag.create';
   $variables['bc_mine'] = $route === 'bc_borgerforslag.mine';
   $variables['bc_live_login'] = \Drupal\bc_borgerforslag\Identity\IntegrationReadiness::liveAllowed();
+  $variables['bc_test_login'] = \Drupal\bc_borgerforslag\Identity\IntegrationReadiness::testAllowed();
   $variables['bc_logged_in'] = \Drupal::currentUser()->isAuthenticated();
   $variables['bc_admin'] = \Drupal::currentUser()->hasPermission('administer bc borgerforslag') || \Drupal::currentUser()->hasPermission('moderate bc borgerforslag');
   $variables['bc_staff_page'] = in_array($route, ['bc_borgerforslag.admin', 'bc_borgerforslag.moderate', 'bc_borgerforslag.settings', 'bc_borgerforslag.notifications', 'bc_borgerforslag.notification_template', 'bc_borgerforslag.profile', 'bc_borgerforslag.integrations'], TRUE);
@@ -32,13 +33,14 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $account = \Drupal::currentUser();
   if ($account->isAuthenticated()) {
     $roles = $account->getRoles();
-    $identity = $variables['bc_live_login'] ? \Drupal\bc_borgerforslag\Identity\NemloginSession::identity() : NULL;
+    $identity = ($variables['bc_live_login'] || $variables['bc_test_login']) ? \Drupal\bc_borgerforslag\Identity\NemloginSession::identity() : NULL;
     $label = match (TRUE) {
       (int) $account->id() === 1 => 'Systemadministrator',
       $account->hasPermission('administer bc borgerforslag') => 'Kundeadministrator',
       $account->hasPermission('moderate bc borgerforslag') => 'Moderator',
       in_array('bc_demo_organisation', $roles, TRUE) => 'Demovirksomhed',
       in_array('bc_demo_person', $roles, TRUE) => 'Demoborger',
+      ($identity['environment'] ?? NULL) === 'test' => ($identity['type'] === 'organisation' ? 'Testvirksomhed · MitID' : 'Testborger · MitID'),
       ($identity['type'] ?? NULL) === 'person' => 'Privatperson · MitID',
       ($identity['type'] ?? NULL) === 'organisation' => 'Virksomhed · MitID',
       default => 'Bruger',
@@ -52,6 +54,6 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $variables['page']['#cache']['contexts'][] = 'user.roles:authenticated';
   $variables['page']['#cache']['contexts'][] = 'user.permissions';
   $variables['page']['#cache']['contexts'][] = 'route';
-  if ($variables['bc_live_login']) { $variables['page']['#cache']['max-age'] = 0; }
+  if ($variables['bc_live_login'] || $variables['bc_test_login']) { $variables['page']['#cache']['max-age'] = 0; }
   $variables['page']['#cache']['tags'][] = 'config:bc_borgerforslag.settings';
 }
