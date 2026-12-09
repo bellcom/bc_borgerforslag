@@ -33,7 +33,7 @@ final class NotificationsForm extends FormBase {
       'live' => 'Automatiske mails kan sendes til de valgte modtagere, hvis udsendelse er aktiveret.',
       default => 'Live-udsendelse kræver særskilt aktivering i serverens settings.php.',
     }];
-    $form['mode']['test_address'] = ['#type' => 'item', '#title' => 'Fast testadresse', '#plain_text' => $address ?: 'Ikke konfigureret af teknisk administrator.'];
+    $form['mode']['test_address'] = ['#type' => 'item', '#title' => 'Fast adresse til automatiske demomails', '#plain_text' => $address ?: 'Ikke konfigureret af teknisk administrator. Manuelle testmails bruger din brugeradresse.'];
     $form['general'] = ['#type' => 'details', '#open' => FALSE, '#title' => 'Generelle mailindstillinger', '#attributes' => ['class' => ['bc-bf-review']]];
     $general = &$form['general'];
     $general['enabled'] = ['#type' => 'checkbox', '#title' => 'Aktivér automatiske mails i live-tilstand', '#default_value' => $config->get('enabled'), '#description' => 'Har ingen virkning på en database med demodata.', '#disabled' => $mode !== 'live'];
@@ -104,7 +104,7 @@ final class NotificationsForm extends FormBase {
         $format($item['created']),
         (int) $item['proposal_id'] ? '#' . $item['proposal_id'] : 'Test',
         NotificationService::EVENTS[$item['event']] ?? $item['event'],
-        match ($item['audience']) {'proposer' => 'Forslagsstiller', 'moderator' => 'Moderator', 'administrator' => 'Administration', default => 'Testadresse'},
+        match ($item['audience']) {'proposer' => 'Forslagsstiller', 'moderator' => 'Moderator', 'administrator' => 'Administration', 'account' => 'Egen brugeradresse', default => 'Testadresse'},
         match ($item['mode']) {'live' => 'Live', 'demo' => 'Demo', default => 'Test'},
         NotificationService::STATES[$item['status']] ?? $item['status'],
         (int) $item['attempts'],
