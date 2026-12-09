@@ -23,3 +23,15 @@ foreach (['bc_admin' => TRUE, 'bc_moderator' => FALSE, 'demo_borger1' => FALSE, 
   }
 }
 echo "10 skabeloner, mailspærring og adgangskontrol: OK. Ingen mails afsendt.\n";
+
+$form = \Drupal\bc_borgerforslag\Form\NotificationsForm::create(\Drupal::getContainer());
+$state = new \Drupal\Core\Form\FormState();
+$build = $form->buildForm([], $state);
+foreach (NotificationService::EVENTS as $event => $label) {
+  $switch = $build['templates'][$event]['status']['toggle'];
+  $enabled = (bool) $config->get('templates.' . $event . '.enabled');
+  if ($switch['#type'] !== 'submit' || $switch['#bc_target'] !== !$enabled || $switch['#attributes']['role'] !== 'switch' || $switch['#attributes']['aria-checked'] !== ($enabled ? 'true' : 'false') || $switch['#submit'] !== ['::toggleTemplate']) {
+    throw new RuntimeException('Forkert mailkontakt: ' . $event);
+  }
+}
+echo "10 mailkontakter: OK. Ingen indstillinger ændret.\n";

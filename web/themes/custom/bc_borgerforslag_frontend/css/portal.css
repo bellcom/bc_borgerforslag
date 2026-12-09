@@ -109,3 +109,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .bc-portal-identity-text strong{display:block;font-weight:700;font-size:.92rem}
 .bc-portal-identity-text small{display:block;font-size:.8rem;color:var(--portal-muted)}
 @media(max-width:640px){.bc-portal-identity{padding-right:10px}.bc-portal-identity-text{max-width:160px}}
+
+/* Shared, responsive Drupal pager. */
+.bc-portal .bc-portal-pager{margin:1.5rem 0 0}
+.bc-portal .bc-portal-pager .pager__items{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;list-style:none;padding:0;margin:0}
+.bc-portal .bc-portal-pager .pager__item{list-style:none;margin:0;padding:0}
+.bc-portal .bc-portal-pager a,.bc-portal .bc-portal-pager-current{display:inline-flex;align-items:center;justify-content:center;min-width:42px;min-height:42px;padding:8px 13px;border:1px solid var(--portal-line);border-radius:4px;background:white;color:var(--portal-navy);text-decoration:none;font-size:.9rem;font-weight:650;line-height:1.25}
+.bc-portal .bc-portal-pager a:hover{background:#e8eef4;border-color:#aebdcb}
+.bc-portal .bc-portal-pager-current{background:var(--portal-navy);color:white;border-color:var(--portal-navy)}
+.bc-portal .bc-portal-pager .pager__item--ellipsis{padding:0 4px;color:var(--portal-muted)}

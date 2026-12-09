@@ -88,3 +88,28 @@
 .bc-bf-notifications .bc-bf-mail-table th,.bc-bf-notifications .bc-bf-mail-table td{padding:.75rem;vertical-align:middle}
 .bc-bf-notifications .bc-bf-mail-edit{padding:.45rem .7rem;white-space:nowrap;margin:0}
 .bc-bf-mail-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:1.25rem;border-radius:4px}
+
+/* Accessible mail switches with fixed dimensions and visible state labels. */
+.bc-bf-notifications .bc-bf-template-table th:nth-child(2){width:190px}
+.bc-bf-mail-switch-cell{display:flex;align-items:center;gap:10px;min-width:155px}
+.bc-portal .bc-bf-notifications input.bc-bf-mail-switch,
+.bc-bf-notifications input.bc-bf-mail-switch{
+  appearance:none;box-sizing:border-box;display:inline-block;flex:0 0 46px;
+  width:46px;height:26px;min-height:26px;margin:0;padding:0;
+  border:1px solid transparent;border-radius:20px;cursor:pointer;
+  font-size:0;color:transparent;line-height:1;
+  background-color:#64748b;
+  background-image:radial-gradient(circle,#fff 8px,transparent 9px);
+  background-repeat:no-repeat;background-size:22px 24px;background-position:2px center;
+  transition:background-color .15s,background-position .15s;
+}
+.bc-portal .bc-bf-notifications input.bc-bf-mail-switch.is-on,
+.bc-bf-notifications input.bc-bf-mail-switch.is-on{background-color:#28734f;background-position:right 2px center}
+.bc-portal .bc-bf-notifications input.bc-bf-mail-switch:hover,
+.bc-bf-notifications input.bc-bf-mail-switch:hover{filter:brightness(.92)}
+.bc-bf-notifications input.bc-bf-mail-switch:focus-visible{outline:3px solid #a45000;outline-offset:3px}
+.bc-bf-notifications input.bc-bf-mail-switch:disabled{opacity:.55;cursor:wait}
+.bc-bf-mail-switch-label{font-size:.85rem;font-weight:600;white-space:nowrap;color:#516478}
+.bc-bf-mail-switch-label.is-on{color:#235f3d}
+@media(prefers-reduced-motion:reduce){.bc-bf-notifications input.bc-bf-mail-switch{transition:none}}
+@media(forced-colors:active){.bc-bf-notifications input.bc-bf-mail-switch{forced-color-adjust:none;border-color:ButtonText}}

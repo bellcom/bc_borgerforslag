@@ -44,21 +44,57 @@ final class NotificationsForm extends FormBase {
     $general['actions'] = ['#type' => 'actions'];
     $general['actions']['save'] = ['#type' => 'submit', '#value' => 'Gem mailindstillinger', '#button_type' => 'primary'];
     $form['templates_heading'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => 'Mailskabeloner'];
-    $rows = [];
+    $form['templates_help'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => 'Slå de enkelte mailtyper til eller fra. Ændringer gemmes straks. De generelle mailindstillinger og sikkerhedsspærringer gælder fortsat.'];
+    $form['templates'] = [
+      '#type' => 'table',
+      '#header' => ['Hændelse', 'Status', 'Modtagere', 'Handling'],
+      '#attributes' => ['class' => ['bc-bf-mail-table', 'bc-bf-template-table']],
+      '#prefix' => '<div id="bc-bf-mail-templates">',
+      '#suffix' => '</div>',
+    ];
     foreach (NotificationService::EVENTS as $event => $label) {
       $template = $config->get('templates.' . $event) ?? [];
       $recipients = [];
       foreach (['proposer' => 'Forslagsstiller', 'moderator' => 'Moderator', 'administrator' => 'Administration'] as $key => $name) {
         if (!empty($template[$key])) { $recipients[] = $name; }
       }
-      $rows[] = [
-        $label,
-        ['data' => ['#type' => 'container', '#attributes' => ['class' => ['bc-bf-admin-status', !empty($template['enabled']) ? 'bc-bf-admin-status--active' : 'bc-bf-admin-status--closed']], 'value' => ['#plain_text' => !empty($template['enabled']) ? 'Aktiveret' : 'Deaktiveret']]],
-        implode(', ', $recipients) ?: 'Ingen',
-        ['data' => ['#type' => 'link', '#title' => 'Rediger / test', '#url' => Url::fromRoute('bc_borgerforslag.notification_template', ['event' => $event]), '#attributes' => ['class' => ['button', 'bc-bf-mail-edit']]]],
+      $enabled = !empty($template['enabled']);
+      $status = $enabled ? 'Aktiveret' : 'Deaktiveret';
+      $form['templates'][$event]['label'] = ['#plain_text' => $label];
+      $form['templates'][$event]['status'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['bc-bf-mail-switch-cell']],
+        'toggle' => [
+          '#type' => 'submit',
+          '#name' => 'bc_mail_toggle_' . $event,
+          '#value' => $status,
+          '#bc_event' => $event,
+          '#bc_target' => !$enabled,
+          '#attributes' => [
+            'class' => ['bc-bf-mail-switch', $enabled ? 'is-on' : 'is-off'],
+            'role' => 'switch',
+            'aria-checked' => $enabled ? 'true' : 'false',
+            'aria-label' => $label . ' – mailnotifikation',
+          ],
+          '#submit' => ['::toggleTemplate'],
+          '#limit_validation_errors' => [],
+          '#ajax' => [
+            'callback' => '::refreshTemplates',
+            'wrapper' => 'bc-bf-mail-templates',
+            'event' => 'click',
+            'progress' => ['type' => 'none'],
+          ],
+        ],
+        'text' => [
+          '#type' => 'html_tag',
+          '#tag' => 'span',
+          '#value' => $status,
+          '#attributes' => ['class' => ['bc-bf-mail-switch-label', $enabled ? 'is-on' : 'is-off']],
+        ],
       ];
+      $form['templates'][$event]['recipients'] = ['#plain_text' => implode(', ', $recipients) ?: 'Ingen'];
+      $form['templates'][$event]['edit'] = ['#type' => 'link', '#title' => 'Rediger / test', '#url' => Url::fromRoute('bc_borgerforslag.notification_template', ['event' => $event]), '#attributes' => ['class' => ['button', 'bc-bf-mail-edit']]];
     }
-    $form['templates'] = ['#type' => 'table', '#header' => ['Hændelse', 'Status', 'Modtagere', 'Handling'], '#rows' => $rows, '#attributes' => ['class' => ['bc-bf-mail-table']]];
     $form['history_heading'] = ['#type' => 'html_tag', '#tag' => 'h2', '#value' => 'Mailhistorik'];
     $form['history_help'] = ['#type' => 'html_tag', '#tag' => 'p', '#value' => 'De seneste 100 køposter. Accepteret af mailtransport betyder ikke dokumenteret levering i modtagerens indbakke. Mailindhold og modtageradresse gemmes ikke her.'];
     $history = [];
@@ -77,6 +113,46 @@ final class NotificationsForm extends FormBase {
     }
     $form['history'] = ['#type' => 'table', '#header' => ['Oprettet', 'Forslag', 'Hændelse', 'Modtager', 'Tilstand', 'Status', 'Forsøg', 'Opdateret'], '#rows' => $history, '#empty' => 'Der er endnu ingen registrerede mails.', '#attributes' => ['class' => ['bc-bf-mail-table']]];
     return $form;
+  }
+
+  /** Save a single template switch without saving other form values. */
+  public function toggleTemplate(array &$form, FormStateInterface $form_state): void {
+    if (!$this->currentUser()->hasPermission('administer bc borgerforslag')) {
+      throw new \Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException();
+    }
+    $trigger = $form_state->getTriggeringElement();
+    $event = $trigger['#bc_event'] ?? '';
+    $target = $trigger['#bc_target'] ?? NULL;
+    if (!isset(NotificationService::EVENTS[$event]) || !is_bool($target)) {
+      throw new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException();
+    }
+    // Read the current config under a shared lock to avoid parallel switches
+    // overwriting each other. A repeat click with a stale form is idempotent.
+    $lock = \Drupal::lock();
+    if (!$lock->acquire('bc_borgerforslag.notification_switch', 15)) {
+      $this->messenger()->addError('En anden ændring er i gang. Prøv igen.');
+      $form_state->setRebuild();
+      return;
+    }
+    try {
+      $factory = \Drupal::configFactory();
+      $factory->reset('bc_borgerforslag.notifications');
+      $factory->getEditable('bc_borgerforslag.notifications')->set('templates.' . $event . '.enabled', $target)->save();
+      $this->messenger()->addStatus(NotificationService::EVENTS[$event] . ': ' . ($target ? 'aktiveret.' : 'deaktiveret.'));
+    }
+    catch (\Throwable $e) {
+      \Drupal::logger('bc_borgerforslag')->error('Kunne ikke gemme mailstatus for @event.', ['@event' => $event]);
+      $this->messenger()->addError('Mailstatus kunne ikke gemmes. Prøv igen.');
+    }
+    finally {
+      $lock->release('bc_borgerforslag.notification_switch');
+    }
+    $form_state->setRebuild();
+  }
+
+  /** Refresh the table only, preserving unsaved general settings. */
+  public function refreshTemplates(array &$form, FormStateInterface $form_state): array {
+    return $form['templates'];
   }
 
   public function submitForm(array &$form, FormStateInterface $form_state): void {
