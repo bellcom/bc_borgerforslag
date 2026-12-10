@@ -135,7 +135,16 @@ final class IntegrationReadiness {
       && $provider !== NULL
       && ($test['gateway'] ?? NULL) === $provider['idp_base_url']
       && ($test['mnemo'] ?? NULL) === $provider['mnemo']
-      && (self::testRegisterAllowed('person') || self::testRegisterAllowed('organisation'));
+      && (self::testIds('person') !== [] || self::testIds('organisation') !== []);
+  }
+
+  /** Check an approved, pseudonymous test identity without register calls. */
+  public static function testSubjectAllowed(string $type, string $subject): bool {
+    if (!self::testAllowed() || !in_array($type, ['person', 'organisation'], TRUE)) { return FALSE; }
+    foreach (self::testIds($type) as $id) {
+      if (hash_equals(NemloginSession::subject($type, $id, 'test'), $subject)) { return TRUE; }
+    }
+    return FALSE;
   }
 
   public static function testRegisterAllowed(string $type): bool {

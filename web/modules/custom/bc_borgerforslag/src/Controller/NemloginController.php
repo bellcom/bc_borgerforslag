@@ -80,11 +80,32 @@ final class NemloginController extends ControllerBase {
       $base = rtrim($options['idp_base_url'], '/');
       $claims = (new \Drupal\bc_borgerforslag\Identity\GatewayExchange())->exchange($options, $token);
       $identity = (new Os2Identity())->verifyClaims($claims);
+      if ($identity !== NULL) {
+        $identity['register_verified'] = TRUE;
+      }
+      elseif (IntegrationReadiness::environment() === 'test') {
+        $type = NemloginSession::claimType($claims);
+        if ($type === NULL) { throw new \RuntimeException('Missing identity.'); }
+        $id = $type === 'person' ? str_replace('-', '', $claims['cpr']) : $claims['cvr'];
+        $subject = NemloginSession::subject($type, $id, 'test');
+        unset($id);
+        if (!IntegrationReadiness::testSubjectAllowed($type, $subject)) {
+          throw new \RuntimeException('Test identity not approved.');
+        }
+        $identity = ['type' => $type, 'subject' => $subject, 'environment' => 'test',
+          'name' => $type === 'person' ? 'Testborger' : 'Testvirksomhed', 'register_verified' => FALSE];
+      }
       unset($claims, $token);
       if (!$identity) { throw new \RuntimeException('Register verification failed.'); }
       $account = (new AccountProvisioner())->account($identity);
       user_login_finalize($account);
       NemloginSession::bind((int) $account->id(), $identity);
+      if ($identity['environment'] === 'test') {
+        \Drupal::state()->set('bc_borgerforslag.demo_used', TRUE);
+        $this->messenger()->addStatus(($identity['register_verified'] ?? FALSE)
+          ? 'MitID-login gennemført. Registeropslag gennemført.'
+          : 'MitID-login gennemført. Registerverifikation er nødvendig før deltagelse.');
+      }
       $return = Url::fromUserInput(self::returnPath($pending['return'] ?? NULL), ['absolute' => TRUE])->toString();
       // Same gateway-side logout used by the existing Bellcom provider.
       // The short-lived Drupal participation session remains active.

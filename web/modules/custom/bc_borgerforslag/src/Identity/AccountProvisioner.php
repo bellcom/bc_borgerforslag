@@ -12,18 +12,10 @@ final class AccountProvisioner {
     if (!is_string($identity['environment'] ?? NULL) || IntegrationReadiness::environment() !== $identity['environment'] || !is_string($identity['subject'] ?? NULL) || !preg_match('/^[a-f0-9]{64}$/D', $identity['subject']) || !in_array($identity['type'] ?? '', ['person', 'organisation'], TRUE)) {
       throw new \RuntimeException('Identity provisioning not allowed.');
     }
-    if (!IntegrationReadiness::typeAllowed($identity['type'], $identity['environment'])) {
+    if ($identity['environment'] === 'test'
+      ? !IntegrationReadiness::testSubjectAllowed($identity['type'], $identity['subject'])
+      : !IntegrationReadiness::typeAllowed($identity['type'], $identity['environment'])) {
       throw new \RuntimeException('Identity provisioning not allowed.');
-    }
-    if ($identity['environment'] === 'test') {
-      $allowed = FALSE;
-      foreach (IntegrationReadiness::testIds($identity['type']) as $id) {
-        if (hash_equals(NemloginSession::subject($identity['type'], $id, 'test'), $identity['subject'])) {
-          $allowed = TRUE;
-          break;
-        }
-      }
-      if (!$allowed) { throw new \RuntimeException('Identity provisioning not allowed.'); }
     }
     $subject = $identity['subject'];
     $type = $identity['type'];

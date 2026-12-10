@@ -33,7 +33,7 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   $account = \Drupal::currentUser();
   if ($account->isAuthenticated()) {
     $roles = $account->getRoles();
-    $identity = ($variables['bc_live_login'] || $variables['bc_test_login']) ? \Drupal\bc_borgerforslag\Identity\NemloginSession::identity() : NULL;
+    $identity = ($variables['bc_live_login'] || $variables['bc_test_login']) ? \Drupal\bc_borgerforslag\Identity\NemloginSession::authenticatedIdentity() : NULL;
     $label = match (TRUE) {
       (int) $account->id() === 1 => 'Systemadministrator',
       $account->hasPermission('administer bc borgerforslag') => 'Kundeadministrator',

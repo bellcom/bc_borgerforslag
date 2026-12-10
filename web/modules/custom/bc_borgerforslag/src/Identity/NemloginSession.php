@@ -33,7 +33,17 @@ final class NemloginSession {
     \Drupal::request()->getSession()->set(self::IDENTITY, ['uid' => $uid, 'identity' => $identity, 'issued' => time()]);
   }
 
+  /** Register-verified participation identity, distinct from authentication. */
   public static function identity(): ?array {
+    $identity = self::authenticatedIdentity();
+    if ($identity === NULL || ($identity['register_verified'] ?? FALSE) !== TRUE
+      || !IntegrationReadiness::typeAllowed($identity['type'], $identity['environment'])) {
+      return NULL;
+    }
+    return $identity;
+  }
+
+  public static function authenticatedIdentity(): ?array {
     $account = \Drupal::currentUser();
     if (!$account->isAuthenticated() || $account->hasPermission('moderate bc borgerforslag') || $account->hasPermission('administer bc borgerforslag')) {
       return NULL;
@@ -53,18 +63,11 @@ final class NemloginSession {
       return NULL;
     }
     $environment = $identity['environment'] ?? NULL;
-    if (!is_string($environment) || !IntegrationReadiness::typeAllowed($identity['type'], $environment)) {
+    if (!is_string($environment) || IntegrationReadiness::environment() !== $environment) { return NULL; }
+    if ($environment === 'test'
+      ? !IntegrationReadiness::testSubjectAllowed($identity['type'], $identity['subject'])
+      : !IntegrationReadiness::typeAllowed($identity['type'], $environment)) {
       return NULL;
-    }
-    if ($environment === 'test') {
-      $allowed = FALSE;
-      foreach (IntegrationReadiness::testIds($identity['type']) as $id) {
-        if (hash_equals(self::subject($identity['type'], $id, 'test'), $identity['subject'])) {
-          $allowed = TRUE;
-          break;
-        }
-      }
-      if (!$allowed) { return NULL; }
     }
     $uid = \Drupal::database()->select('bc_borgerforslag_identity', 'i')->fields('i', ['uid'])->condition('subject', $identity['subject'])->condition('type', $identity['type'])->execute()->fetchField();
     return (int) $uid === (int) $account->id() ? $identity : NULL;
