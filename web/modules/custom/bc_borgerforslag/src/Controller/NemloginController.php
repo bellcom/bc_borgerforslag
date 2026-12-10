@@ -93,7 +93,7 @@ final class NemloginController extends ControllerBase {
           throw new \RuntimeException('Test identity not approved.');
         }
         $identity = ['type' => $type, 'subject' => $subject, 'environment' => 'test',
-          'name' => $type === 'person' ? 'Testborger' : 'Testvirksomhed', 'register_verified' => FALSE];
+          'name' => $type === 'person' ? 'Borger' : 'Virksomhed', 'register_verified' => FALSE];
       }
       unset($claims, $token);
       if (!$identity) { throw new \RuntimeException('Register verification failed.'); }
@@ -104,7 +104,7 @@ final class NemloginController extends ControllerBase {
         \Drupal::state()->set('bc_borgerforslag.demo_used', TRUE);
         $this->messenger()->addStatus(($identity['register_verified'] ?? FALSE)
           ? 'MitID-login gennemført. Registeropslag gennemført.'
-          : 'MitID-login gennemført. Registerverifikation er nødvendig før deltagelse.');
+          : 'Du er logget ind med MitID.');
       }
       $return = Url::fromUserInput(self::returnPath($pending['return'] ?? NULL), ['absolute' => TRUE])->toString();
       // Same gateway-side logout used by the existing Bellcom provider.

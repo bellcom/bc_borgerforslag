@@ -31,7 +31,7 @@ final class ProposalForm extends FormBase {
         $form['login'] = ['#type' => 'link', '#title' => 'Log ind med MitID', '#url' => \Drupal\Core\Url::fromUserInput($login)];
       }
       else {
-        $form['notice']['#plain_text'] = \Drupal::currentUser()->isAuthenticated() ? 'Du er logget ind, men dine deltagelsesbetingelser er ikke opfyldt.' : 'MitID-login er ikke tilgængeligt i øjeblikket.';
+        $form['notice']['#plain_text'] = \Drupal::currentUser()->isAuthenticated() ? 'Du er logget ind. Oprettelse af forslag kræver, at kommunen kan verificere dine deltagelsesbetingelser.' : 'MitID-login er ikke tilgængeligt i øjeblikket.';
       }
       return $form;
     }

@@ -3,10 +3,11 @@ namespace Drupal\bc_borgerforslag\Controller;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Url;
 use Drupal\bc_borgerforslag\Identity\Login;
+use Drupal\bc_borgerforslag\Identity\NemloginSession;
 use Drupal\bc_borgerforslag\ProposalStore;
 final class MyProposalsController extends ControllerBase {
   public function overview(): array {
-    $identity=\Drupal::service('bc_borgerforslag.participation')->proposer();
+    $identity=NemloginSession::authenticatedIdentity() ?? \Drupal::service('bc_borgerforslag.participation')->proposer();
     $build=['#cache'=>['max-age'=>0]];
     if (!$identity) {
       $login = Login::url(Url::fromRoute('bc_borgerforslag.mine'));
@@ -14,7 +15,7 @@ final class MyProposalsController extends ControllerBase {
         $build['login']=['#type'=>'link','#title'=>'Log ind med MitID','#url'=>Url::fromUserInput($login)];
       }
       else {
-        $build['notice']=['#plain_text'=>$this->currentUser()->isAuthenticated() ? 'Dine deltagelsesbetingelser er ikke opfyldt.' : 'MitID-login er ikke tilgængeligt i øjeblikket.'];
+        $build['notice']=['#plain_text'=>$this->currentUser()->isAuthenticated() ? 'Din MitID-session er ikke aktiv. Log ud og log ind med MitID for at se dine forslag.' : 'MitID-login er ikke tilgængeligt i øjeblikket.'];
       }
       return $build;
     }

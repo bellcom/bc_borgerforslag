@@ -39,7 +39,7 @@ final class Os2Identity implements IdentityInterface {
         $municipality = IntegrationReadiness::municipality($result['company_municipalitycode'] ?? NULL);
         $name = trim((string) ($result['company_name'] ?? ''));
         if ($name === '' || $municipality === NULL) { return NULL; }
-        return ['type' => 'organisation', 'subject' => NemloginSession::subject('organisation', $cvr, $environment), 'environment' => $environment, 'name' => $environment === 'test' ? 'Testvirksomhed' : $name, 'municipality' => $municipality];
+        return ['type' => 'organisation', 'subject' => NemloginSession::subject('organisation', $cvr, $environment), 'environment' => $environment, 'name' => $name, 'municipality' => $municipality];
       }
       if ($type !== 'person') { return NULL; }
       $cpr = str_replace('-', '', (string) $claims['cpr']);
@@ -55,7 +55,7 @@ final class Os2Identity implements IdentityInterface {
       $birthday = new \DateTimeImmutable($birth->format('Y-m-d'), new \DateTimeZone('Europe/Copenhagen'));
       $name = $result->isNameAddressProtected() ? 'Navnebeskyttet borger' : trim($result->getName());
       if ($name === '') { return NULL; }
-      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr, $environment), 'environment' => $environment, 'name' => $environment === 'test' ? 'Testborger' : $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y];
+      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr, $environment), 'environment' => $environment, 'name' => $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y];
     }
     catch (\Throwable) {
       \Drupal::logger('bc_borgerforslag')->warning('Identitets- eller registerverifikation mislykkedes.');

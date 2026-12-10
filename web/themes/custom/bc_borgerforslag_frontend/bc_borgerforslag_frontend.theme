@@ -40,13 +40,17 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
       $account->hasPermission('moderate bc borgerforslag') => 'Moderator',
       in_array('bc_demo_organisation', $roles, TRUE) => 'Demovirksomhed',
       in_array('bc_demo_person', $roles, TRUE) => 'Demoborger',
-      ($identity['environment'] ?? NULL) === 'test' => ($identity['type'] === 'organisation' ? 'Testvirksomhed · MitID' : 'Testborger · MitID'),
-      ($identity['type'] ?? NULL) === 'person' => 'Privatperson · MitID',
+      ($identity['type'] ?? NULL) === 'person' => 'Borger · MitID',
       ($identity['type'] ?? NULL) === 'organisation' => 'Virksomhed · MitID',
       default => 'Bruger',
     };
     $cache = ['contexts' => ['user', 'user.roles', 'user.permissions'], 'tags' => ['user:' . $account->id()]];
-    $variables['bc_account_name'] = ['#plain_text' => $identity['name'] ?? $account->getAccountName(), '#cache' => $cache];
+    // Existing sessions may still contain the former generic test labels.
+    $name = $identity['name'] ?? $account->getAccountName();
+    if ($identity !== NULL && in_array($name, ['Testborger', 'Testvirksomhed'], TRUE)) {
+      $name = $identity['type'] === 'organisation' ? 'Virksomhed' : 'Borger';
+    }
+    $variables['bc_account_name'] = ['#plain_text' => $name, '#cache' => $cache];
     $variables['bc_account_role'] = ['#plain_text' => $label, '#cache' => $cache];
   }
   // Header contains configuration and user-dependent links. Do not reuse
