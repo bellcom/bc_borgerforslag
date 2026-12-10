@@ -24,3 +24,20 @@ print count($cases) . " eligibility checks passed.\n";
 $org = ['type'=>'organisation','subject'=>'demo:org','name'=>'Demo ApS','municipality'=>'0706','age'=>40];
 if (Eligibility::allows($org, '0706', 15) || !Eligibility::canPropose($org, '0706', 15, TRUE, TRUE) || Eligibility::canPropose($org, '0706', 15, FALSE, TRUE) || Eligibility::canPropose($org, '0751', 15, TRUE, TRUE) || !Eligibility::canPropose($org, '0751', 15, TRUE, FALSE) || Eligibility::allows(array_diff_key($identity, ['type'=>TRUE]), '0706', 15)) { throw new RuntimeException('Organisation policy failed'); }
 print "6 organisation checks passed.\n";
+
+
+$unverified = ['type' => 'person', 'subject' => 'example:456', 'name' => 'Borger'];
+$unverifiedOrg = ['type' => 'organisation', 'subject' => 'example:org', 'name' => 'Virksomhed'];
+foreach ([
+  [Eligibility::allows($unverified, '0706', 15, FALSE, FALSE), TRUE],
+  [Eligibility::allows($unverified, '0706', 15, TRUE, FALSE), FALSE],
+  [Eligibility::allows($unverified, '0706', 15, FALSE, TRUE), FALSE],
+  [Eligibility::allows(NULL, '0706', 15, FALSE, FALSE), FALSE],
+  [Eligibility::allows($unverifiedOrg, '0706', 15, FALSE, FALSE), FALSE],
+  [Eligibility::canPropose($unverifiedOrg, '0706', 15, TRUE, FALSE, FALSE, FALSE), TRUE],
+  [Eligibility::canPropose($unverifiedOrg, '0706', 15, TRUE, TRUE, FALSE, FALSE), FALSE],
+  [Eligibility::canPropose($unverifiedOrg, '0706', 15, FALSE, FALSE, FALSE, FALSE), FALSE],
+] as [$actual, $expected]) {
+  if ($actual !== $expected) { throw new RuntimeException('Configurable participation policy failed.'); }
+}
+print "8 configurable participation checks passed.\n";

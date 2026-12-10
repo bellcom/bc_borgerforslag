@@ -106,7 +106,9 @@ final class NemloginController extends ControllerBase {
           ? 'MitID-login gennemført. Registeropslag gennemført.'
           : 'Du er logget ind med MitID.');
       }
-      $return = Url::fromUserInput(self::returnPath($pending['return'] ?? NULL), ['absolute' => TRUE])->toString();
+      $return = \Drupal\bc_borgerforslag\Identity\PrivacyNotice::accepted()
+        ? Url::fromUserInput(self::returnPath($pending['return'] ?? NULL), ['absolute' => TRUE])->toString()
+        : Url::fromRoute('bc_borgerforslag.citizen_profile', [], ['absolute' => TRUE])->toString();
       // Same gateway-side logout used by the existing Bellcom provider.
       // The short-lived Drupal participation session remains active.
       return $this->privateRedirect(new TrustedRedirectResponse($base . '/nemlogout.php?' . http_build_query(['RelayState' => $return], '', '&', PHP_QUERY_RFC3986)));

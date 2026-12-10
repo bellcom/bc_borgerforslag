@@ -33,6 +33,10 @@ final class ProposalForm extends FormBase {
       else {
         $form['notice']['#plain_text'] = \Drupal::currentUser()->isAuthenticated() ? 'Du er logget ind. Oprettelse af forslag kræver, at kommunen kan verificere dine deltagelsesbetingelser.' : 'MitID-login er ikke tilgængeligt i øjeblikket.';
       }
+      if (\Drupal\bc_borgerforslag\Identity\NemloginSession::authenticatedIdentity() && !\Drupal\bc_borgerforslag\Identity\PrivacyNotice::accepted()) {
+        $form['notice']['#plain_text'] = 'Læs og bekræft privatlivspolitikken på din profil, før du opretter et forslag.';
+        $form['profile'] = ['#type' => 'link', '#title' => 'Min profil', '#url' => \Drupal\Core\Url::fromRoute('bc_borgerforslag.citizen_profile')];
+      }
       return $form;
     }
     $form['#cache']['max-age'] = 0;

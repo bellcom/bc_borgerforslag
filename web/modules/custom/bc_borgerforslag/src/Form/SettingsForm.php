@@ -25,6 +25,15 @@ final class SettingsForm extends ConfigFormBase {
     foreach (['allow_organisations' => 'Tillad forslag fra virksomheder og foreninger', 'local_organisations' => 'Kræv CVR-adresse i kommunen'] as $key => $label) {
       $form[$key] = ['#type' => 'checkbox', '#title' => $label, '#default_value' => $config->get($key)];
     }
+    foreach ([
+      'require_register' => ['Kræv CPR/CVR-registerverifikation', 'Kræv et vellykket registeropslag, også når alder og bopæl ikke kontrolleres.'],
+      'require_residence' => ['Kræv bopæl i kommunen (borgere)', 'Kræver verificeret kommunetilhørsforhold.'],
+      'require_age' => ['Kræv minimumsalder (borgere)', 'Kontroller den angivne minimumsalder mod verificerede registerdata.'],
+    ] as $key => [$title, $description]) {
+      $form[$key] = ['#type' => 'checkbox', '#title' => $title, '#description' => $description, '#default_value' => $config->get($key) ?? TRUE];
+    }
+    $form['privacy_version'] = ['#type' => 'textfield', '#title' => 'Privatlivspolitikkens version', '#default_value' => $config->get('privacy_version') ?: 'demo-1', '#required' => TRUE, '#maxlength' => 80];
+    $form['privacy_notice'] = ['#type' => 'textarea', '#title' => 'Privatlivspolitik (tekst)', '#default_value' => $config->get('privacy_notice'), '#required' => TRUE, '#rows' => 8, '#description' => 'Kommunen skal tilpasse og godkende teksten før produktionsbrug. Ny tekst eller version kræver ny bekræftelse fra borgeren.'];
     $form['demo_mode'] = ['#type' => 'checkbox', '#title' => 'Aktivér DEMO-deltagelse (kun isoleret testmiljø)', '#default_value' => $config->get('demo_mode'), '#description' => 'Lokale konti med demo-tilladelsen får en fiktiv identitet. Dette er ikke MitID. Slå aldrig til på produktion.'];
     return parent::buildForm($form, $form_state);
   }
@@ -46,6 +55,12 @@ final class SettingsForm extends ConfigFormBase {
       $config->set($key, (int) $form_state->getValue($key));
     }
     foreach (['allow_organisations', 'local_organisations'] as $key) { $config->set($key, (bool) $form_state->getValue($key)); }
+    foreach (['require_register', 'require_residence', 'require_age'] as $key) {
+      $config->set($key, (bool) $form_state->getValue($key));
+    }
+    foreach (['privacy_version', 'privacy_notice'] as $key) {
+      $config->set($key, trim((string) $form_state->getValue($key)));
+    }
     $config->set('demo_mode', (bool) $form_state->getValue('demo_mode'))->save();
     parent::submitForm($form, $form_state);
   }

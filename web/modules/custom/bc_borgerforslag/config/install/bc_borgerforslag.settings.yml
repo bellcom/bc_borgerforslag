@@ -8,3 +8,8 @@ allow_organisations: true
 local_organisations: true
 notifications_enabled: false
 notification_admin_email: ''
+require_register: true
+require_residence: true
+require_age: true
+privacy_version: 'demo-1'
+privacy_notice: "Dette er en udviklingsinstallation. MitID anvendes til at identificere dig og knytte dine forslag og din støtte til din konto. Ved konfigureret registeropslag kan oplysninger om navn, beskyttelsesstatus, alder og kommune behandles for at kontrollere deltagelsesreglerne. Forslag og det viste forfatternavn kan offentliggøres efter godkendelse; støtte vises ikke med navn. CPR og adresse offentliggøres ikke. Kontakt den ansvarlige for udviklingsinstallationen ved spørgsmål om behandling af oplysninger. Denne tekst er et udkast til udviklingsbrug og skal erstattes af kommunens godkendte privatlivspolitik før drift."

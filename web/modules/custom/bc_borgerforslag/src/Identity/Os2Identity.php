@@ -53,9 +53,10 @@ final class Os2Identity implements IdentityInterface {
       $now = new \DateTimeImmutable('today', new \DateTimeZone('Europe/Copenhagen'));
       if ($birth->format('Y-m-d') > $now->format('Y-m-d')) { return NULL; }
       $birthday = new \DateTimeImmutable($birth->format('Y-m-d'), new \DateTimeZone('Europe/Copenhagen'));
-      $name = $result->isNameAddressProtected() ? 'Navnebeskyttet borger' : trim($result->getName());
+      $protected = $result->isNameAddressProtected();
+      $name = $protected !== FALSE ? 'Navnebeskyttet borger' : trim($result->getName());
       if ($name === '') { return NULL; }
-      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr, $environment), 'environment' => $environment, 'name' => $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y];
+      return ['type' => 'person', 'subject' => NemloginSession::subject('person', $cpr, $environment), 'environment' => $environment, 'name' => $name, 'municipality' => $municipality, 'age' => $birthday->diff($now)->y, 'name_address_protected' => $protected === TRUE ? TRUE : ($protected === FALSE ? FALSE : NULL)];
     }
     catch (\Throwable) {
       \Drupal::logger('bc_borgerforslag')->warning('Identitets- eller registerverifikation mislykkedes.');

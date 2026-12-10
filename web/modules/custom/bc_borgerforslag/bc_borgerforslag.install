@@ -153,3 +153,15 @@ function bc_borgerforslag_update_11004(): void {
     $schema->createTable('bc_borgerforslag_identity', bc_borgerforslag_schema()['bc_borgerforslag_identity']);
   }
 }
+
+
+/** Preserve existing participation requirements and install privacy notice. */
+function bc_borgerforslag_update_11005(): void {
+  $config = \Drupal::configFactory()->getEditable('bc_borgerforslag.settings');
+  $path = \Drupal::service('extension.list.module')->getPath('bc_borgerforslag');
+  $defaults = \Symfony\Component\Yaml\Yaml::parseFile(DRUPAL_ROOT . '/' . $path . '/config/install/bc_borgerforslag.settings.yml');
+  foreach (['require_register', 'require_residence', 'require_age', 'privacy_version', 'privacy_notice'] as $key) {
+    if ($config->get($key) === NULL) { $config->set($key, $defaults[$key]); }
+  }
+  $config->save();
+}

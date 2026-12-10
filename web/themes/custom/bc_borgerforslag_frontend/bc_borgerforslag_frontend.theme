@@ -34,6 +34,7 @@ function bc_borgerforslag_frontend_preprocess_page(array &$variables): void {
   if ($account->isAuthenticated()) {
     $roles = $account->getRoles();
     $identity = ($variables['bc_live_login'] || $variables['bc_test_login']) ? \Drupal\bc_borgerforslag\Identity\NemloginSession::authenticatedIdentity() : NULL;
+    $variables['bc_citizen_profile'] = $identity !== NULL && !$variables['bc_admin'];
     $label = match (TRUE) {
       (int) $account->id() === 1 => 'Systemadministrator',
       $account->hasPermission('administer bc borgerforslag') => 'Kundeadministrator',

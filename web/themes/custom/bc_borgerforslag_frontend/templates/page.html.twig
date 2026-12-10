@@ -10,12 +10,14 @@
         {% if bc_logged_in %}
           {% if bc_admin %}
           <a class="bc-portal-identity bc-portal-profile-link" href="{{ path('bc_borgerforslag.profile') }}" title="Åbn min profil"{% if bc_profile %} aria-current="page"{% endif %}>
+          {% elseif bc_citizen_profile %}
+          <a class="bc-portal-identity bc-portal-profile-link" href="{{ path('bc_borgerforslag.citizen_profile') }}" title="Åbn min profil">
           {% else %}
           <div class="bc-portal-identity" aria-label="Logget ind som">
           {% endif %}
             <span class="bc-portal-identity-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg></span>
             <span class="bc-portal-identity-text"><strong>{{ bc_account_name }}</strong><small>{{ bc_account_role }}</small></span>
-          {% if bc_admin %}</a>{% else %}</div>{% endif %}
+          {% if bc_admin or bc_citizen_profile %}</a>{% else %}</div>{% endif %}
           <a class="bc-portal-account-button" href="{{ path('user.logout') }}">Log ud</a>
         {% else %}
           {% if bc_test_login or bc_live_login %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.nemlogin_start') }}">Log ind med MitID</a>{% endif %}

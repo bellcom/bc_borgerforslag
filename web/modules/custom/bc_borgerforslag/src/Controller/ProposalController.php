@@ -80,8 +80,11 @@ final class ProposalController extends ControllerBase {
       $message = 'Log ind med en verificeret borgeridentitet for at støtte.';
       $login = $this->loginUrl(Url::fromRoute('bc_borgerforslag.detail', ['id' => $id]));
     }
+    elseif (\Drupal\bc_borgerforslag\Identity\NemloginSession::authenticatedIdentity() && !\Drupal\bc_borgerforslag\Identity\PrivacyNotice::accepted()) {
+      $message = 'Bekræft privatlivspolitikken på din profil, før du støtter et forslag.';
+    }
     else {
-      $message = 'Din identitet, alder eller bopæl er ikke verificeret.';
+      $message = 'Kommunens deltagelseskrav er ikke opfyldt. Se din profil for verifikationsstatus.';
     }
     return [
       '#theme' => 'bc_borgerforslag_detail',

@@ -26,6 +26,21 @@ bc_borgerforslag.settings:
     local_organisations:
       type: boolean
       label: 'Require local organisation'
+    require_register:
+      type: boolean
+      label: 'Require register verification'
+    require_residence:
+      type: boolean
+      label: 'Require citizen residence'
+    require_age:
+      type: boolean
+      label: 'Require minimum age'
+    privacy_version:
+      type: string
+      label: 'Privacy notice version'
+    privacy_notice:
+      type: text
+      label: 'Privacy notice'
     notifications_enabled:
       type: boolean
       label: 'Enable notification queue'

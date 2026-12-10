@@ -141,3 +141,16 @@ bc_borgerforslag.nemlogin_callback:
   methods: [GET]
   options:
     no_cache: true
+
+
+bc_borgerforslag.citizen_profile:
+  path: '/borgerforslag/min-profil'
+  defaults:
+    _form: '\Drupal\bc_borgerforslag\Form\CitizenProfileForm'
+    _title: 'Min profil'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+    _permission: 'access content'
+  options:
+    _admin_route: false
+    no_cache: true

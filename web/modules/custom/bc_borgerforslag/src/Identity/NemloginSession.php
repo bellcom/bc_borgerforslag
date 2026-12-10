@@ -30,6 +30,7 @@ final class NemloginSession {
   }
 
   public static function bind(int $uid, array $identity): void {
+    \Drupal::request()->getSession()->remove('bc_borgerforslag.privacy_ack');
     \Drupal::request()->getSession()->set(self::IDENTITY, ['uid' => $uid, 'identity' => $identity, 'issued' => time()]);
   }
 
