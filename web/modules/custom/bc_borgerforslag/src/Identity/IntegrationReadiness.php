@@ -125,29 +125,32 @@ final class IntegrationReadiness {
     return is_array($options) ? $options : [];
   }
 
+  /** Demo is a deployment mode, not a second NemLog-in configuration. */
   public static function testAllowed(): bool {
+    return (bool) \Drupal::config('bc_borgerforslag.settings')->get('demo_mode')
+      && Settings::get('bc_borgerforslag_live_enabled', FALSE) === FALSE
+      && self::providerConfigured();
+  }
+
+  /** Only authenticated callback claims may be provisioned by BC.
+   * The deployment's configured gateway is sufficient for demo login.
+   * Subject identifiers remain separate from production identities.
+   */
+  public static function testSubjectAllowed(string $type, string $subject): bool {
+    return self::testAllowed() && in_array($type, ['person', 'organisation'], TRUE)
+      && preg_match('/^[a-f0-9]{64}$/D', $subject) === 1;
+  }
+
+  /** Register tests remain explicitly restricted to approved test data. */
+  public static function testRegisterAllowed(string $type): bool {
     $test = self::testOptions();
     $provider = self::providerOptions();
-    return ($test['enabled'] ?? FALSE) === TRUE
-      && \Drupal::config('bc_borgerforslag.settings')->get('demo_mode') === TRUE
-      && Settings::get('bc_borgerforslag_live_enabled', FALSE) === FALSE
-      && !in_array(FALSE, self::modules(), TRUE)
-      && $provider !== NULL
-      && ($test['gateway'] ?? NULL) === $provider['idp_base_url']
-      && ($test['mnemo'] ?? NULL) === $provider['mnemo']
-      && (self::testIds('person') !== [] || self::testIds('organisation') !== []);
-  }
-
-  /** Check an approved, pseudonymous test identity without register calls. */
-  public static function testSubjectAllowed(string $type, string $subject): bool {
-    if (!self::testAllowed() || !in_array($type, ['person', 'organisation'], TRUE)) { return FALSE; }
-    foreach (self::testIds($type) as $id) {
-      if (hash_equals(NemloginSession::subject($type, $id, 'test'), $subject)) { return TRUE; }
+    if (!self::testAllowed() || $provider === NULL
+      || ($test['enabled'] ?? FALSE) !== TRUE
+      || ($test['gateway'] ?? NULL) !== $provider['idp_base_url']
+      || ($test['mnemo'] ?? NULL) !== $provider['mnemo']) {
+      return FALSE;
     }
-    return FALSE;
-  }
-
-  public static function testRegisterAllowed(string $type): bool {
     return match ($type) {
       'person' => self::testIds('person') !== [] && self::registerConfigured('cpr_lookup', self::CPR, 'test'),
       'organisation' => self::testIds('organisation') !== [] && self::registerConfigured('cvr_lookup', self::CVR, 'test'),

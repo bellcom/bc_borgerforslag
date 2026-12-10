@@ -91,3 +91,14 @@ foreach ([
   }
 }
 echo "SOAP and REST provider configuration mapping: OK.\n";
+
+$expectedDemoLogin = (bool) \Drupal::config('bc_borgerforslag.settings')->get('demo_mode')
+  && \Drupal\Core\Site\Settings::get('bc_borgerforslag_live_enabled', FALSE) === FALSE
+  && Readiness::providerConfigured();
+if (Readiness::testAllowed() !== $expectedDemoLogin) {
+  throw new RuntimeException('Demo login must depend on configured NemLog-in, not register configuration.');
+}
+if (Readiness::testSubjectAllowed('unknown', str_repeat('a', 64)) || Readiness::testSubjectAllowed('person', 'invalid')) {
+  throw new RuntimeException('Malformed identity allowed.');
+}
+echo "Demo login independent of register configuration: OK.\n";

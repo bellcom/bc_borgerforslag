@@ -40,6 +40,16 @@ final class NemloginSession {
       || !IntegrationReadiness::typeAllowed($identity['type'], $identity['environment'])) {
       return NULL;
     }
+    if ($identity['environment'] === 'test') {
+      // Removing an approved register-test identifier revokes participation
+      // even though the user's authenticated session is still valid.
+      foreach (IntegrationReadiness::testIds($identity['type']) as $id) {
+        if (hash_equals(self::subject($identity['type'], $id, 'test'), $identity['subject'])) {
+          return $identity;
+        }
+      }
+      return NULL;
+    }
     return $identity;
   }
 

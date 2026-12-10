@@ -27,7 +27,7 @@ final class IntegrationsController extends ControllerBase {
       '#type' => 'container',
       '#attributes' => ['class' => ['bc-bf-case']],
       'heading' => ['#type' => 'html_tag', '#tag' => 'h2', '#value' => $demo ? ($test ? 'Demotilstand og integrationstest – live spærret' : 'Demotilstand – live spærret') : ($live ? 'Live-login tilladt' : 'Live-integrationer spærret')],
-      'text' => ['#plain_text' => $demo ? 'Demoen kan bruges med godkendte testidentiteter, når testgateway, testendpoints og tilladte identiteter er angivet i serverkonfigurationen. Produktionsopslag er spærret.' : 'Live kræver godkendt providerflow, registeraftaler og serverkonfiguration.'],
+      'text' => ['#plain_text' => $demo ? 'Den konfigurerede NemLog-in-provider anvendes direkte til login i demo. CPR/CVR-testopslag kræver særskilt godkendelse. Produktionsopslag er spærret.' : 'Live kræver godkendt providerflow, registeraftaler og serverkonfiguration.'],
       'note' => ['#plain_text' => 'Status nedenfor kontrollerer lokal konfiguration, ikke forbindelsen til eksterne tjenester. Der foretages ingen CPR- eller CVR-opslag.'],
     ];
     $rows = [];
@@ -59,8 +59,8 @@ final class IntegrationsController extends ControllerBase {
         'Lokalt CVR-adressekrav: ' . ($config->get('local_organisations') ? 'Ja' : 'Nej'),
         'Virksomheder kan aldrig afgive stemmer.',
         'Aktiv NemLog-in-provider: ' . (Readiness::activeProvider() ?: 'Ingen'),
-        'Integrationstest: ' . ($test ? 'Tilladt' : 'Afventer godkendt testkonfiguration'),
-        'Virksomhedslogin: ' . (($test && Readiness::testRegisterAllowed('organisation')) || Readiness::companyAllowed() ? 'Tilladt i serverkonfiguration' : 'Spærret'),
+        'MitID-login i demo: ' . ($test ? 'Tilgængeligt' : 'Afventer NemLog-in-konfiguration'),
+        'Virksomhedslogin: ' . ($test || Readiness::companyAllowed() ? 'Samme NemLog-in-provider' : 'Spærret'),
       ]],
       'edit' => ['#type' => 'link', '#title' => 'Rediger deltagelsesregler', '#url' => Url::fromRoute('bc_borgerforslag.settings'), '#attributes' => ['class' => ['button']]],
     ];

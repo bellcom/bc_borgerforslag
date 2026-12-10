@@ -69,3 +69,7 @@ Før første login skal teknisk administrator kontrollere, at gateway og aftaler
 ## SOAP og REST
 
 Den aktive OS2web-provider `idp` (SOAP) eller `bellcom_os2nemlogin` (REST) anvendes automatisk. Ingen ændring af upstream-konfiguration eller fetch-once-indstilling. BC bruger den samme gateway-kontrakt som upstream, men eget afgrænset callbackflow; SOAP kalder LogIn på /service/loginservice.wsdl og REST /service/LoginService.php. Begge skal gennem en konkret integrationstest med godkendt testgateway, callback, tokenbinding og testidentiteter. Produktionsspærring og eksisterende CPR/CVR-testkrav bevares. Brug ikke upstream-testformularens visning af rå persondata.
+
+## Opdateret loginmodel i udviklingsmiljø
+
+I demo anvendes den aktive, konfigurerede OS2web NemLog-in-provider uden særskilt login-aktivering eller liste af testbrugere. Samme login bruges til privatpersoner og virksomheder. Kun en vellykket callback opretter en rollefri, pseudonymiseret demokonto. Ingen deltagelse før registerverifikation. Serverindstillingerne for godkendte register-testidentiteter og testendpoints gælder fortsat for CPR/CVR-opslag; produktionsspærringen bevares. Denne model erstatter tidligere krav om separat aktivering af MitID-testlogin. Brug kun en gateway, der er godkendt til udviklingsinstallationen, og beskyt adgangslogs mod login-tokens.
