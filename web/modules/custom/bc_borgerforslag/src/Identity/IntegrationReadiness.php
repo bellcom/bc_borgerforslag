@@ -20,24 +20,41 @@ final class IntegrationReadiness {
     return $result;
   }
 
-  public static function providerOptions(): ?array {
+  public static function activeProvider(): string {
     if (!\Drupal::moduleHandler()->moduleExists('os2web_nemlogin')) {
+      return '';
+    }
+    return (string) \Drupal::config('os2web_nemlogin.settings')->get('active_plugin_id');
+  }
+
+  public static function providerOptions(): ?array {
+    $id = self::activeProvider();
+    if (!in_array($id, ['idp', self::PROVIDER], TRUE)) {
       return NULL;
     }
-    $config = \Drupal::config('os2web_nemlogin.settings');
-    if ($config->get('active_plugin_id') !== self::PROVIDER) {
-      return NULL;
-    }
-    $raw = $config->get(self::PROVIDER);
+    $raw = \Drupal::config('os2web_nemlogin.settings')->get($id);
     $options = is_string($raw) ? @unserialize($raw, ['allowed_classes' => FALSE]) : NULL;
-    $valid = is_array($options)
-      && array_key_exists('fetch_once', $options)
-      && in_array($options['fetch_once'], [FALSE, 0, '0'], TRUE)
-      && is_string($options['mnemo'] ?? NULL) && trim($options['mnemo']) !== ''
-      && self::https($options['idp_base_url'] ?? NULL)
-      && !parse_url($options['idp_base_url'], PHP_URL_QUERY)
-      && !parse_url($options['idp_base_url'], PHP_URL_FRAGMENT);
-    return $valid ? $options : NULL;
+    return self::normalizeProvider($id, $options);
+  }
+
+  /** Map the upstream SOAP and REST configuration to the BC gateway contract. */
+  public static function normalizeProvider(string $id, mixed $options): ?array {
+    if (!is_array($options)) { return NULL; }
+    [$urlKey, $mnemoKey] = match ($id) {
+      'idp' => ['nemlogin_idp_url', 'nemlogin_idp_mnemo'],
+      self::PROVIDER => ['idp_base_url', 'mnemo'],
+      default => [NULL, NULL],
+    };
+    if ($urlKey === NULL) { return NULL; }
+    $url = $options[$urlKey] ?? NULL;
+    $mnemo = $options[$mnemoKey] ?? NULL;
+    if (!self::https($url) || !is_string($mnemo) || trim($mnemo) === ''
+      || parse_url($url, PHP_URL_QUERY) !== NULL || parse_url($url, PHP_URL_FRAGMENT) !== NULL) {
+      return NULL;
+    }
+    // BC exchanges the token itself; the upstream fetch-once setting is
+    // irrelevant to BC's isolated session and is not modified.
+    return ['provider' => $id, 'idp_base_url' => $url, 'mnemo' => $mnemo];
   }
 
   public static function providerConfigured(): bool {

@@ -58,6 +58,7 @@ final class IntegrationsController extends ControllerBase {
         'Virksomhedsforslag: ' . ($config->get('allow_organisations') ? 'Tilladt' : 'Ikke tilladt'),
         'Lokalt CVR-adressekrav: ' . ($config->get('local_organisations') ? 'Ja' : 'Nej'),
         'Virksomheder kan aldrig afgive stemmer.',
+        'Aktiv NemLog-in-provider: ' . (Readiness::activeProvider() ?: 'Ingen'),
         'Integrationstest: ' . ($test ? 'Tilladt' : 'Afventer godkendt testkonfiguration'),
         'Virksomhedslogin: ' . (($test && Readiness::testRegisterAllowed('organisation')) || Readiness::companyAllowed() ? 'Tilladt i serverkonfiguration' : 'Spærret'),
       ]],

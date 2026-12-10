@@ -78,22 +78,9 @@ final class NemloginController extends ControllerBase {
         throw new \RuntimeException('Invalid gateway callback.');
       }
       $base = rtrim($options['idp_base_url'], '/');
-      $response = \Drupal::httpClient()->post($base . '/service/LoginService.php', [
-        'form_params' => ['token' => $token, 'mnemo' => $options['mnemo']],
-        'allow_redirects' => FALSE,
-        'connect_timeout' => 5,
-        'timeout' => 15,
-        'http_errors' => TRUE,
-        'verify' => TRUE,
-      ]);
-      if ($response->getStatusCode() !== 200) { throw new \RuntimeException('Gateway refused callback.'); }
-      $body = $response->getBody()->read(65537);
-      if (strlen($body) > 65536 || !$response->getBody()->eof()) { throw new \RuntimeException('Gateway response too large.'); }
-      $claims = json_decode($body, TRUE, 16, JSON_THROW_ON_ERROR);
-      unset($body);
-      if (!is_array($claims)) { throw new \RuntimeException('Invalid gateway response.'); }
+      $claims = (new \Drupal\bc_borgerforslag\Identity\GatewayExchange())->exchange($options, $token);
       $identity = (new Os2Identity())->verifyClaims($claims);
-      unset($claims, $token, $response);
+      unset($claims, $token);
       if (!$identity) { throw new \RuntimeException('Register verification failed.'); }
       $account = (new AccountProvisioner())->account($identity);
       user_login_finalize($account);

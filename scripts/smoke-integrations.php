@@ -41,7 +41,7 @@ if (\Drupal\bc_borgerforslag\Controller\NemloginController::returnPath('//extern
 }
 if (Readiness::demoBlocked()) {
   try {
-    (new \Drupal\bc_borgerforslag\Identity\AccountProvisioner())->account(['type' => 'person', 'subject' => str_repeat('a', 64)]);
+    (new \Drupal\bc_borgerforslag\Identity\AccountProvisioner())->account(['environment' => 'live', 'type' => 'person', 'subject' => str_repeat('a', 64)]);
     throw new LogicException('Demo allowed automatic account provisioning.');
   }
   catch (\RuntimeException $e) {
@@ -77,3 +77,17 @@ if (Readiness::testAllowed() && (Readiness::liveAllowed() || !Readiness::demoBlo
   throw new RuntimeException('Test and live must never overlap.');
 }
 echo "Test/live identity separation: OK. External login mode: " . (Readiness::environment() ?? 'disabled') . "\n";
+
+foreach ([
+  ['idp', ['nemlogin_idp_url' => 'https://gateway.example.invalid/simplesaml', 'nemlogin_idp_mnemo' => 'test', 'nemlogin_idp_fetch_once' => TRUE], TRUE],
+  [Readiness::PROVIDER, ['idp_base_url' => 'https://gateway.example.invalid/simplesaml', 'mnemo' => 'test', 'fetch_once' => FALSE], TRUE],
+  ['idp', ['nemlogin_idp_url' => 'http://gateway.example.invalid', 'nemlogin_idp_mnemo' => 'test'], FALSE],
+  ['idp', ['nemlogin_idp_url' => 'https://gateway.example.invalid'], FALSE],
+  ['unknown', ['idp_base_url' => 'https://gateway.example.invalid', 'mnemo' => 'test'], FALSE],
+] as [$provider, $config, $expected]) {
+  $options = Readiness::normalizeProvider($provider, $config);
+  if (($options !== NULL) !== $expected || ($options !== NULL && $options['provider'] !== $provider)) {
+    throw new RuntimeException('SOAP/REST provider configuration mapping failed.');
+  }
+}
+echo "SOAP and REST provider configuration mapping: OK.\n";

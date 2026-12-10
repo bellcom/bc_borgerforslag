@@ -65,3 +65,7 @@ I en lokal settings.php/settings.local.php (ikke Git) skal teknisk administrator
 Testidentiteter får særskilte HMAC-nøgler og generiske offentlige navne. Testforslag/støtter gemmes i demodatabasen, og eksisterende demomailregler gælder. Den oprindelige demo-loginmulighed bevares. En konto kan ikke genbruges på tværs af test og live. Slå test fra ved at sætte enabled til FALSE og rydde cache. Produktionsbrug af denne demodatabase er fortsat spærret.
 
 Før første login skal teknisk administrator kontrollere, at gateway og aftaler tillader denne callback og at ingen tokens registreres i adgangslogs. Upstream ServiceplatformenBase::query logger CPR/CVR til os2web_audit, og derfor må kun syntetiske testidentiteter benyttes her. Ingen upstream-patch; separat produktionsvurdering af auditlog og databehandling kræves. Koden foretager ikke et eksternt sundhedstjek på integrationsoversigten.
+
+## SOAP og REST
+
+Den aktive OS2web-provider `idp` (SOAP) eller `bellcom_os2nemlogin` (REST) anvendes automatisk. Ingen ændring af upstream-konfiguration eller fetch-once-indstilling. BC bruger den samme gateway-kontrakt som upstream, men eget afgrænset callbackflow; SOAP kalder LogIn på /service/loginservice.wsdl og REST /service/LoginService.php. Begge skal gennem en konkret integrationstest med godkendt testgateway, callback, tokenbinding og testidentiteter. Produktionsspærring og eksisterende CPR/CVR-testkrav bevares. Brug ikke upstream-testformularens visning af rå persondata.
