@@ -18,8 +18,7 @@
           {% if bc_admin %}</a>{% else %}</div>{% endif %}
           <a class="bc-portal-account-button" href="{{ path('user.logout') }}">Log ud</a>
         {% else %}
-          {% if bc_demo %}<a href="{{ path('user.login') }}">Log ind (demo)</a>{% endif %}
-          {% if bc_test_login or bc_live_login %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.nemlogin_start') }}">{{ bc_test_login ? 'MitID (test)' : 'Log ind med MitID' }}</a>{% endif %}
+          {% if bc_test_login or bc_live_login %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.nemlogin_start') }}">Log ind med MitID</a>{% endif %}
         {% endif %}
         {% if bc_admin %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.overview') }}">Offentlig portal <span aria-hidden="true">→</span></a>{% else %}<a class="bc-portal-account-button" href="{{ path('bc_borgerforslag.mine') }}">Mine forslag <span aria-hidden="true">→</span></a>{% endif %}
       </nav>

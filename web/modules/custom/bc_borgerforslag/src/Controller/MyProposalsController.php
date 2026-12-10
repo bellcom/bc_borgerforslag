@@ -9,7 +9,13 @@ final class MyProposalsController extends ControllerBase {
     $identity=\Drupal::service('bc_borgerforslag.participation')->proposer();
     $build=['#cache'=>['max-age'=>0]];
     if (!$identity) {
-      $build['login']=['#type'=>'link','#title'=>'Log ind for at se dine forslag','#url'=>Url::fromUserInput(Login::url(Url::fromRoute('bc_borgerforslag.mine')))];
+      $login = Login::url(Url::fromRoute('bc_borgerforslag.mine'));
+      if ($login !== '') {
+        $build['login']=['#type'=>'link','#title'=>'Log ind med MitID','#url'=>Url::fromUserInput($login)];
+      }
+      else {
+        $build['notice']=['#plain_text'=>$this->currentUser()->isAuthenticated() ? 'Dine deltagelsesbetingelser er ikke opfyldt.' : 'MitID-login er ikke tilgængeligt i øjeblikket.'];
+      }
       return $build;
     }
     $rows=[];

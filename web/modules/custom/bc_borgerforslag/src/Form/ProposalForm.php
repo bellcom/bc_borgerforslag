@@ -26,7 +26,13 @@ final class ProposalForm extends FormBase {
     if (!$identity) {
       $form['#cache']['max-age'] = 0;
       $form['notice'] = ['#plain_text' => 'Log ind som privatperson eller virksomhed for at oprette forslag.'];
-      $form['login'] = ['#type' => 'link', '#title' => 'Log ind', '#url' => \Drupal\Core\Url::fromUserInput(\Drupal\bc_borgerforslag\Identity\Login::url(\Drupal\Core\Url::fromRoute('bc_borgerforslag.create')))];
+      $login = \Drupal\bc_borgerforslag\Identity\Login::url(\Drupal\Core\Url::fromRoute('bc_borgerforslag.create'));
+      if ($login !== '') {
+        $form['login'] = ['#type' => 'link', '#title' => 'Log ind med MitID', '#url' => \Drupal\Core\Url::fromUserInput($login)];
+      }
+      else {
+        $form['notice']['#plain_text'] = \Drupal::currentUser()->isAuthenticated() ? 'Du er logget ind, men dine deltagelsesbetingelser er ikke opfyldt.' : 'MitID-login er ikke tilgængeligt i øjeblikket.';
+      }
       return $form;
     }
     $form['#cache']['max-age'] = 0;
